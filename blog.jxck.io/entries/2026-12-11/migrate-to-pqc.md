@@ -1,4 +1,4 @@
-# [pqc][crypto] PQC 移行の難しさと自前で持たない暗号化
+# [pqc][crypto][security] PQC 移行の難しさと自前で持たない暗号化
 
 ## Intro
 

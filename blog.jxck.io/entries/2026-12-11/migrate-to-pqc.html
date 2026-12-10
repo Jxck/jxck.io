@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang=ja>
+<head prefix="og: http://ogp.me/ns# fb: http://ogp.me/ns/fb# article: http://ogp.me/ns/article#">
+  <meta charset=utf-8>
+  <meta name=viewport content="width=device-width,initial-scale=1">
+  <meta name="text-scale" content="scale">
+
+  <link rel=author    href=https://jxck.io/humans.txt>
+  <link rel=manifest  href=/manifest.webmanifest>
+  <link rel=alternate href=/feeds/atom.xml type=application/atom+xml title=blog.jxck.io>
+  <link rel=canonical href=https://blog.jxck.io/entries/2026-12-11/migrate-to-pqc.html>
+
+  <link rel=preload as=script href=https://www.jxck.io/assets/js/main.js?250125_005554>
+
+  <script defer src=https://www.jxck.io/assets/js/main.js?250125_005554></script>
+
+  <link rel=icon type=image/svg+xml sizes=any href=https://blog.jxck.io/assets/img/jxck.svg>
+  <link rel=icon type=image/png sizes=120x120 href=https://blog.jxck.io/assets/img/jxck.120x120.png>
+  <link rel=icon type=image/png sizes=300x300 href=https://blog.jxck.io/assets/img/jxck.300x300.png>
+  <link rel=icon type=image/png sizes=600x600 href=https://blog.jxck.io/assets/img/jxck.600x600.png>
+  <link rel=icon type=image/png sizes=1200x1200 href=https://blog.jxck.io/assets/img/jxck.1200x1200.png>
+  <link rel=icon type=image/png sizes=3000x3000 href=https://blog.jxck.io/assets/img/jxck.3000x3000.png>
+
+  <link rel=icon type=image/webp sizes=120x120 href=https://blog.jxck.io/assets/img/jxck.120x120.webp>
+  <link rel=icon type=image/webp sizes=300x300 href=https://blog.jxck.io/assets/img/jxck.300x300.webp>
+  <link rel=icon type=image/webp sizes=600x600 href=https://blog.jxck.io/assets/img/jxck.600x600.webp>
+  <link rel=icon type=image/webp sizes=1200x1200 href=https://blog.jxck.io/assets/img/jxck.1200x1200.webp>
+  <link rel=icon type=image/webp sizes=3000x3000 href=https://blog.jxck.io/assets/img/jxck.3000x3000.webp>
+
+  <link rel=apple-touch-icon type=image/png sizes=120x120 href=https://blog.jxck.io/assets/img/jxck.120x120.png>
+  <link rel=apple-touch-icon type=image/png sizes=300x300 href=https://blog.jxck.io/assets/img/jxck.300x300.png>
+  <link rel=apple-touch-icon type=image/png sizes=600x600 href=https://blog.jxck.io/assets/img/jxck.600x600.png>
+  <link rel=apple-touch-icon type=image/png sizes=1200x1200 href=https://blog.jxck.io/assets/img/jxck.1200x1200.png>
+  <link rel=apple-touch-icon type=image/png sizes=3000x3000 href=https://blog.jxck.io/assets/img/jxck.3000x3000.png>
+
+  <link rel=apple-touch-icon type=image/webp sizes=120x120 href=https://blog.jxck.io/assets/img/jxck.120x120.webp>
+  <link rel=apple-touch-icon type=image/webp sizes=300x300 href=https://blog.jxck.io/assets/img/jxck.300x300.webp>
+  <link rel=apple-touch-icon type=image/webp sizes=600x600 href=https://blog.jxck.io/assets/img/jxck.600x600.webp>
+  <link rel=apple-touch-icon type=image/webp sizes=1200x1200 href=https://blog.jxck.io/assets/img/jxck.1200x1200.webp>
+  <link rel=apple-touch-icon type=image/webp sizes=3000x3000 href=https://blog.jxck.io/assets/img/jxck.3000x3000.webp>
+
+  <meta name=author              content=Jxck>
+  <meta name=description         content="量子コンピュータの実現を待たずに、PQC への移行が前倒しされる時代に突入した。では、具体的に何をどう対応すれば良いのだろうか?対応するうえでの懸念点などについて解説する。この記事は、サイバーセキュリティアドベントカレンダー 6 日目である。">
+  <meta name=keywords            content="pqc,crypto,security">
+  <meta name=theme-color         content=#000000>
+
+  <meta property=og:type         content=article>
+  <meta property=og:url          content=https://blog.jxck.io/entries/2026-12-11/migrate-to-pqc.html>
+  <meta property=og:title        content="PQC 移行の難しさと自前で持たない暗号化 | blog.jxck.io">
+  <meta property=og:site_name    content=blog.jxck.io>
+  <meta property=og:description  content="量子コンピュータの実現を待たずに、PQC への移行が前倒しされる時代に突入した。では、具体的に何をどう対応すれば良いのだろうか?対応するうえでの懸念点などについて解説する。この記事は、サイバーセキュリティアドベントカレンダー 6 日目である。">
+  <meta property=og:image        content=https://blog.jxck.io/assets/img/jxck.600x600.png>
+
+  <meta name="Hatena::Bookmark" content="nocomment">
+  <link rel="author" href="http://www.hatena.ne.jp/Jxck/" />
+
+
+  <script type=application/ld+json>
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage":{
+      "@type":"WebPage",
+      "@id":"https://blog.jxck.io/entries/2026-12-11/migrate-to-pqc.html"
+    },
+    "headline": "PQC 移行の難しさと自前で持たない暗号化 | blog.jxck.io",
+    "image": [
+      "https://www.jxck.io/assets/img/jxck.png",
+      "https://logo.jxck.io/jxck.1200x1200.png"
+    ],
+    "datePublished": "2026-12-11T00:00:00+09:00",
+    "dateModified": "2026-12-11T00:00:00+09:00",
+    "author": {
+      "@type": "Person",
+      "name": "Jxck",
+      "image": "https://blog.jxck.io/assets/img/jxck.png"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Jxck",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://logo.jxck.io/jxck.120x120.png",
+        "height": 120,
+        "width": 120
+      }
+    },
+    "description": "量子コンピュータの実現を待たずに、PQC への移行が前倒しされる時代に突入した。では、具体的に何をどう対応すれば良いのだろうか?対応するうえでの懸念点などについて解説する。この記事は、サイバーセキュリティアドベントカレンダー 6 日目である。"
+  }
+  </script>
+
+  <title>PQC 移行の難しさと自前で持たない暗号化 | blog.jxck.io</title>
+  <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/body.css?260310_182656>
+</head>
+<body>
+  <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/header.css?250125_013824>
+  <header>
+    <nav>
+      <ul>
+        <li><a href=https://blog.jxck.io      ><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/blog.svg?260908_142532   title=blog   alt="blog logo" class=logo></a>
+        <li><a href=/search                   ><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/search.svg?190421_130410 title=search alt=search></a>
+        <li><a href=.                         ><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/up.svg?160831_002319     title=up     alt="move to parent directory"></a>
+        <li><a href=/feeds/atom.xml           ><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/rss.svg?160227_124312    title=rss    alt="rss feed"></a>
+        <li><a href=https://jxck.io/humans.txt><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/humans.svg?160831_002319 title=humans alt=huamns.txt></a>
+        <li><a href=https://jxck.io           ><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/jxck.svg?260908_142532   title=jxck   alt="jxck logo" class=logo></a>
+      </ul>
+    </nav>
+  </header>
+
+  <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/markdown.css?260211_230947>
+  <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/main.css?250125_022018>
+  <main>
+    <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/info.css?250125_014517>
+    <dl class=info>
+      <div><dt>created_at</dt><dd><time class=created_at datetime=2026-12-11>2026-12-11</time></dd></div>
+      <div><dt>updated_at</dt><dd><time class=updated_at datetime=2026-12-11>2026-12-11</time></dd></div>
+      <div>
+        <dt>tags</dt>
+        <dd>
+          <nav class=tags>
+            <ul>
+              <li><a href="/tags#pqc">pqc</a>
+              <li><a href="/tags#crypto">crypto</a>
+              <li><a href="/tags#security">security</a>
+            </ul>
+          </nav>
+        </dd>
+      </div>
+      <div>
+        <dt>toc</dt>
+        <dd>
+          <button popovertarget="toc">open</button>
+          <nav id=toc popover=manual>
+            <h2>ToC</h2>
+            <button popovertarget="toc" popovertargetaction="hide">❌</button>
+            <ol>
+              <li><a href="#intro">Intro</a>
+              <li><a href="#移行先">移行先</a>
+              <ol>
+                <li><a href="#暗号ユースケースの棚卸し">暗号ユースケースの棚卸し</a>
+                <li><a href="#pqc-移行の問題点">PQC 移行の問題点</a>
+                <ol>
+                  <li><a href="#ml-kem-の問題">ML-KEM の問題</a>
+                  <li><a href="#ml-dsa-の問題">ML-DSA の問題</a>
+                </ol>
+              </ol>
+              <li><a href="#継続的な更新の困難さ">継続的な更新の困難さ</a>
+              <li><a href="#outro">Outro</a>
+            </ol>
+          </nav>
+        </dd>
+      </div>
+    </dl>
+
+    <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/article.css?260211_230947>
+    <article>
+      <h1><a href="">PQC 移行の難しさと自前で持たない暗号化</a></h1>
+      <section>
+        <h2 id="intro"><a href="#intro">Intro</a></h2>
+        <p>量子コンピュータの実現を待たずに、PQC への移行が前倒しされる時代に突入した。
+        <p>では、具体的に何をどう対応すれば良いのだろうか?
+        <p>対応するうえでの懸念点などについて解説する。
+        <p>この記事は、<a href="https://qiita.com/advent-calendar/2026/cyber-security-by-jxck" target=_blank>サイバーセキュリティアドベントカレンダー</a> 6 日目である。
+      </section>
+      <section>
+        <h2 id="移行先"><a href="#移行先">移行先</a></h2>
+        <p>移行先はシンプルだ。ゴールは明確に以下となる。
+        <ul>
+          <li>鍵交換を ML-KEM にする
+          <li>署名を ML-DSA にする
+        </ul>
+        <p>これに置き換えれば良い。
+        <p>問題としては、「何に置き換えるか」よりも、「置き換えるべきものがどこにあるか」の方が大きい。
+        <p>例えば、Web の HTTPS であれば、ブラウザは更新されていく。
+        <p>事業者は、サーバの TLS 設定を更新し、証明書の発行を見直す必要がある。が、それをやれば良い。
+        <p>ところが、そのような対応をすべき箇所が、無数にあるのだ。
+        <section>
+          <h3 id="暗号ユースケースの棚卸し"><a href="#暗号ユースケースの棚卸し">暗号ユースケースの棚卸し</a></h3>
+          <p>暗号化とそのための鍵交換や署名は、いたるところで使われている。
+          <p>ざっと思いつくだけでも、以下のような場所を更新する必要がある。
+          <ul>
+            <li>SSH
+            <li>IPsec
+            <li>WiFi
+            <li>Private CA/Client Cert
+            <li>S/MIME
+            <li>JWS/JWE
+            <li>OAuth/OIDC/Passkey
+            <li>Block Chain
+            <li>コード・プログラム・ファームウェア署名
+            <li>etc etc etc
+          </ul>
+          <p>通信系は、サーバとクライアント両方の対応が終わっている必要がある。一般的には、自動更新されやすいクライアントは対応できても、サービスが握っているサーバは、対応が遅れがちだ。
+          <p>メンテの止まっているサービスなどは、対応されないままの可能性もある。そうしたサービスを見つけて 1 つずつ対応していくか、閉じていくしかない。
+          <p>一方、配布するデータ系には、別の厄介さがある。
+          <p>例えば証明書は、有効期限が長ければ、切れるまで更新されないことがざらにある。1 年ならまだ良いが、10 年などのものが発行されていると、失効などの対応が必要だ。
+          <p>同じことは、JWT に署名した JWS や、暗号化した JWE などにも言える。「配ってしまった」以上は、JWT は有効期限が切れるまでは使われる。有効期限が長かったり、JWT に <code translate=no>exp</code> がなく無限に使えてしまうようなものであれば、どう更新するかは考える必要がある。
+          <p>Passkey は、サーバに公開鍵を登録しているため、PQC に移行するなら登録し直さないといけない。これをシームレスにやる方法は、まだ議論中だ。
+          <p>ファームウェアの署名は、署名を検証するプログラムがデバイスにあるため、そもそもそのデバイスをファームウェアアップデートで対応させないといけない。が、ファームウェアの更新をすべて完了するのは、現実的に非常に難しい。
+          <p>とにかく、暗号化を用いているすべてのケースを把握し、移行しきるのは、非常に困難な作業なのだ。
+          <p>タイムラインを考えると、今すぐにでもこのリストアップを始めなければならない。
+        </section>
+        <section>
+          <h3 id="pqc-移行の問題点"><a href="#pqc-移行の問題点">PQC 移行の問題点</a></h3>
+          <p>先ほど、以下をやるだけだと言った。
+          <ul>
+            <li>鍵交換を ML-KEM にする
+            <li>署名を ML-DSA にする
+          </ul>
+          <p>が、実はここにもまだ問題がある。
+          <section>
+            <h4 id="ml-kem-の問題"><a href="#ml-kem-の問題">ML-KEM の問題</a></h4>
+            <p>まず ML-KEM だが、できたばかりなので完全に「破れない」という保証があるわけではない。
+            <p>NIST のコンペ中しっかり審査してテストしたが、「破れないことの保証」は悪魔の証明でもあるからだ。
+            <p>そのため、「ハイブリッド方式」が取られることもある。
+            <p>例えば X25519 と ML-KEM を組み合わせるような方式であれば、どちらかが破られても、全体がすぐには危殆化しにくく、対応の猶予を稼げるというものだ。
+            <p>IETF では、TLS/1.3 で ML-KEM 単体を一般利用に推奨するか、どの区分で RFC にするかで、<a href="https://nsa.2026.action.cr.yp.to/" target=_blank>かなり揉めた</a>。ハイブリッド方式は 2026 年 8 月に <a href="https://www.rfc-editor.org/rfc/rfc10024.html" target=_blank>RFC 10024</a> として標準化された。単体方式も <a href="https://mailarchive.ietf.org/arch/msg/tls/Ik2HfJ3KswO-R4FXRI2aJZ2m1Zg/" target=_blank>Informational RFC として承認され</a>、12 月 11 日時点で刊行待ちだ。一般利用への推奨は見送られており、今なら基本的にはハイブリッドを選んでいくことになるだろう。
+            <p>ハイブリッドであれば、当然両方の実装が必要になり、実装の難易度も上がる。
+            <p>各種実装も、まだ揃いきっているとは言えないため、今すぐ移行したくても、実装が無いという状況もしばらくは起こり得るのだ。
+          </section>
+          <section>
+            <h4 id="ml-dsa-の問題"><a href="#ml-dsa-の問題">ML-DSA の問題</a></h4>
+            <p>ML-DSA には「サイズ」という致命的な問題がある。
+            <p>例えば P-256 と比べると、証明書の公開鍵が 20 倍、署名が 40 倍近く大きくなるのだ。
+            <p>するとどうなるか。
+            <p>TCP は Initial Window Size (最初に一気に送れる値) が、14.6 KB ほどだ。14.6 KB に収まらなければ、2RTT かかることになる。
+            <p>TLS/1.3 で ML-DSA-44 だと、サーバから以下が返る。
+            <ul>
+              <li>ServerHello (誤差)
+              <li>Certificate (3.7 KB)
+              <li>CertificateVerify (2.4 KB)
+              <li>Finished (誤差)
+            </ul>
+            <p>これで、大体 7 KB くらいだ。これなら収まる。
+            <p>ところが、Certificate は 1 個とは限らず、中間証明書が入ればその分まるっと増える。
+            <p>そして、ML-DSA は 44 以外にも 65, 87 とあり、数値に比例してサイズが増える。上の条件で、それぞれのトータルサイズは大体以下だ。
+            <ul>
+              <li>ML-DSA-44: 約 7 KB
+              <li>ML-DSA-65: 約 9 KB
+              <li>ML-DSA-87: 約 12 KB
+            </ul>
+            <p>つまり、44 以上を使ったり、中間証明書が多い場合、1RTT で収まらなくなるケースが出る。ハンドシェイクのたびにそれが起こるのは、せっかく RTT を減らした TLS/1.3 の努力を水の泡にするし、なにより看過できないオーバーヘッドだ。
+            <p>これに対応するために提案されたのが、Merkle Tree Certificates (MTC) だ。
+            <p>MTC は多数の証明書を Merkle Tree を用いてまとめ、CA の署名の転送を減らすことができるため、非常に小さくなる。
+            <p>Google は既に、MTC を採用し、ML-DSA を X.509 に入れる方式は採用しないとアナウンスしている。
+            <blockquote>
+              <p>Chrome will not add traditional X.509 certificates containing post-quantum cryptography to its root store. Instead, Chrome will rely on Merkle Tree Certificates Chrome は、ポスト量子暗号を含む従来の X.509 証明書をルートストアに追加しません。その代わりに、Chrome はマークルツリー証明書(MTC)を採用します。
+            </blockquote>
+            <blockquote cite="https://googlechrome.github.io/chromerootprogram/cqrp/testing/">
+              <p>&mdash; <cite><a href="https://googlechrome.github.io/chromerootprogram/cqrp/testing/" target=_blank>https://googlechrome.github.io/chromerootprogram/cqrp/testing/</a></cite>
+            </blockquote>
+            <p>といっても、Chrome でも GTS でも、MTC はテスト段階で、まだ使えるわけではない。
+            <p>他にも署名が大きくなると困る場面がある。例えば JWS の署名は 20~40 倍になるなら、ストレージなども見直す必要が出るかもしれない。
+            <p>単に ML-DSA に移行するといっても、そのサイズが従来程度だと思い込んで進めると、どこかで詰まる可能性もあるのだ。
+          </section>
+        </section>
+      </section>
+      <section>
+        <h2 id="継続的な更新の困難さ"><a href="#継続的な更新の困難さ">継続的な更新の困難さ</a></h2>
+        <p>10 月の eMudhra の件でも、証明書の確認と更新は非常に負荷の高い作業だった。
+        <p>時代が時代だけに、暗号化は至るところで行われ、それらがすべて危殆化のリスクを伴っている。
+        <p>今後 AI が継続的に様々な問題を解いていく可能性を考えると、「自分で暗号化をする」というのは、かなり負荷が高いことだと気づく。
+        <p>例えば、自分で鍵を作り、CA に証明書発行を依頼し、Nginx を立てて HTTPS を提供していたとしよう。そのすべてが更新対象だ。
+        <p>一方、TLS 終端を Cloudflare に任せたらどうだろうか?
+        <p>暗号化方式の選択も、鍵ペアの生成も、証明書の発行も、全部 Cloudflare がやってくれる。そうすれば、実装の更新、暗号スイートの設定変更、証明書の失効対応、全部任せられる。暗号化周辺にインシデントが起こっても、待っていれば専門家がやってくれる。
+        <p>同様に、SSH を提供しない、Private CA を自分で立てない、JWS を自分で発行しない、などのように、ソリューションを選べば外部委託できる手段は結構ある。
+        <p>これまでは、自分達ですべて管理することのインセンティブが勝り、自前で構築していたものについても、棚卸しついでに「手放す方針」を考えてみるのも良いだろう。
+        <p>もちろん、委託した先がインシデントを起こすといったリスクもある。
+        <p>しかし、今回のような事例は序章で、今後何かがあるたびに細かい更新を必要とする場面は増えるだろう。
+        <p>そのときに、「自分達は完全にコントロールし続けられる」と思えるかどうかは、今一度問い直したい。
+      </section>
+      <section>
+        <h2 id="outro"><a href="#outro">Outro</a></h2>
+        <p>一昔前は、まだ暗号化は市民権を得ておらず、オプショナルなものだった。
+        <p>スノーデン事件以降、暗号化は安全の担保のために必須なものとなった。
+        <p>しかし、今は「安全に暗号化する」を維持すること自体が難しくなり、そこを自前で持つこと自体がリスクに繋がる可能性が増えた。
+        <p>自分で「安全に暗号化する」を維持できる自信が無いなら、それだけを専門に見る部隊が持てないなら、それを専門とするサービスに頼るのは、インシデントコントロールとして十分取り得る手段だと考える。
+      </section>
+    </article>
+  </main>
+  <hr>
+
+  <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/footer.css?250125_012543>
+  <footer>
+    <p class=copyright><small>Copyright &copy; 2016 <a href=https://jxck.io>Jxck</a>. All Rights Reserved.</small> See <small><a href=https://jxck.io/policies/site.html>Site Policy</a> and <a href=https://jxck.io/policies/privacy.html>Privacy Policy</a>.</small></p>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5a6d3cda77d54761ba2f5c3f56d17ceb"}'></script><!-- End Cloudflare Web Analytics -->
+  </footer>
+
+</body>
+</html>

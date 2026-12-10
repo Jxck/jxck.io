@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang=ja>
+<head prefix="og: http://ogp.me/ns# fb: http://ogp.me/ns/fb# article: http://ogp.me/ns/article#">
+  <meta charset=utf-8>
+  <meta name=viewport content="width=device-width,initial-scale=1">
+  <meta name="text-scale" content="scale">
+
+  <link rel=author    href=https://jxck.io/humans.txt>
+  <link rel=manifest  href=/manifest.webmanifest>
+  <link rel=alternate href=/feeds/atom.xml type=application/atom+xml title=blog.jxck.io>
+  <link rel=canonical href=https://blog.jxck.io/entries/2026-12-10/ec-to-pqc.html>
+
+  <link rel=preload as=script href=https://www.jxck.io/assets/js/main.js?250125_005554>
+
+  <script defer src=https://www.jxck.io/assets/js/main.js?250125_005554></script>
+
+  <link rel=icon type=image/svg+xml sizes=any href=https://blog.jxck.io/assets/img/jxck.svg>
+  <link rel=icon type=image/png sizes=120x120 href=https://blog.jxck.io/assets/img/jxck.120x120.png>
+  <link rel=icon type=image/png sizes=300x300 href=https://blog.jxck.io/assets/img/jxck.300x300.png>
+  <link rel=icon type=image/png sizes=600x600 href=https://blog.jxck.io/assets/img/jxck.600x600.png>
+  <link rel=icon type=image/png sizes=1200x1200 href=https://blog.jxck.io/assets/img/jxck.1200x1200.png>
+  <link rel=icon type=image/png sizes=3000x3000 href=https://blog.jxck.io/assets/img/jxck.3000x3000.png>
+
+  <link rel=icon type=image/webp sizes=120x120 href=https://blog.jxck.io/assets/img/jxck.120x120.webp>
+  <link rel=icon type=image/webp sizes=300x300 href=https://blog.jxck.io/assets/img/jxck.300x300.webp>
+  <link rel=icon type=image/webp sizes=600x600 href=https://blog.jxck.io/assets/img/jxck.600x600.webp>
+  <link rel=icon type=image/webp sizes=1200x1200 href=https://blog.jxck.io/assets/img/jxck.1200x1200.webp>
+  <link rel=icon type=image/webp sizes=3000x3000 href=https://blog.jxck.io/assets/img/jxck.3000x3000.webp>
+
+  <link rel=apple-touch-icon type=image/png sizes=120x120 href=https://blog.jxck.io/assets/img/jxck.120x120.png>
+  <link rel=apple-touch-icon type=image/png sizes=300x300 href=https://blog.jxck.io/assets/img/jxck.300x300.png>
+  <link rel=apple-touch-icon type=image/png sizes=600x600 href=https://blog.jxck.io/assets/img/jxck.600x600.png>
+  <link rel=apple-touch-icon type=image/png sizes=1200x1200 href=https://blog.jxck.io/assets/img/jxck.1200x1200.png>
+  <link rel=apple-touch-icon type=image/png sizes=3000x3000 href=https://blog.jxck.io/assets/img/jxck.3000x3000.png>
+
+  <link rel=apple-touch-icon type=image/webp sizes=120x120 href=https://blog.jxck.io/assets/img/jxck.120x120.webp>
+  <link rel=apple-touch-icon type=image/webp sizes=300x300 href=https://blog.jxck.io/assets/img/jxck.300x300.webp>
+  <link rel=apple-touch-icon type=image/webp sizes=600x600 href=https://blog.jxck.io/assets/img/jxck.600x600.webp>
+  <link rel=apple-touch-icon type=image/webp sizes=1200x1200 href=https://blog.jxck.io/assets/img/jxck.1200x1200.webp>
+  <link rel=apple-touch-icon type=image/webp sizes=3000x3000 href=https://blog.jxck.io/assets/img/jxck.3000x3000.webp>
+
+  <meta name=author              content=Jxck>
+  <meta name=description         content="">
+  <meta name=keywords            content="pqc,crypto,security">
+  <meta name=theme-color         content=#000000>
+
+  <meta property=og:type         content=article>
+  <meta property=og:url          content=https://blog.jxck.io/entries/2026-12-10/ec-to-pqc.html>
+  <meta property=og:title        content="AI 時代の「暗号化」の危機と、急がれる PQC 移行 | blog.jxck.io">
+  <meta property=og:site_name    content=blog.jxck.io>
+  <meta property=og:description  content="">
+  <meta property=og:image        content=https://blog.jxck.io/assets/img/jxck.600x600.png>
+
+  <meta name="Hatena::Bookmark" content="nocomment">
+  <link rel="author" href="http://www.hatena.ne.jp/Jxck/" />
+
+
+  <script type=application/ld+json>
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage":{
+      "@type":"WebPage",
+      "@id":"https://blog.jxck.io/entries/2026-12-10/ec-to-pqc.html"
+    },
+    "headline": "AI 時代の「暗号化」の危機と、急がれる PQC 移行 | blog.jxck.io",
+    "image": [
+      "https://www.jxck.io/assets/img/jxck.png",
+      "https://logo.jxck.io/jxck.1200x1200.png"
+    ],
+    "datePublished": "2026-12-10T00:00:00+09:00",
+    "dateModified": "2026-12-11T00:00:00+09:00",
+    "author": {
+      "@type": "Person",
+      "name": "Jxck",
+      "image": "https://blog.jxck.io/assets/img/jxck.png"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Jxck",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://logo.jxck.io/jxck.120x120.png",
+        "height": 120,
+        "width": 120
+      }
+    },
+    "description": ""
+  }
+  </script>
+
+  <title>AI 時代の「暗号化」の危機と、急がれる PQC 移行 | blog.jxck.io</title>
+  <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/body.css?260310_182656>
+</head>
+<body>
+  <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/header.css?250125_013824>
+  <header>
+    <nav>
+      <ul>
+        <li><a href=https://blog.jxck.io      ><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/blog.svg?260908_142532   title=blog   alt="blog logo" class=logo></a>
+        <li><a href=/search                   ><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/search.svg?190421_130410 title=search alt=search></a>
+        <li><a href=.                         ><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/up.svg?160831_002319     title=up     alt="move to parent directory"></a>
+        <li><a href=/feeds/atom.xml           ><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/rss.svg?160227_124312    title=rss    alt="rss feed"></a>
+        <li><a href=https://jxck.io/humans.txt><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/humans.svg?160831_002319 title=humans alt=huamns.txt></a>
+        <li><a href=https://jxck.io           ><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/jxck.svg?260908_142532   title=jxck   alt="jxck logo" class=logo></a>
+      </ul>
+    </nav>
+  </header>
+
+  <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/markdown.css?260211_230947>
+  <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/main.css?250125_022018>
+  <main>
+    <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/info.css?250125_014517>
+    <dl class=info>
+      <div><dt>created_at</dt><dd><time class=created_at datetime=2026-12-10>2026-12-10</time></dd></div>
+      <div><dt>updated_at</dt><dd><time class=updated_at datetime=2026-12-11>2026-12-11</time></dd></div>
+      <div>
+        <dt>tags</dt>
+        <dd>
+          <nav class=tags>
+            <ul>
+              <li><a href="/tags#pqc">pqc</a>
+              <li><a href="/tags#crypto">crypto</a>
+              <li><a href="/tags#security">security</a>
+            </ul>
+          </nav>
+        </dd>
+      </div>
+      <div>
+        <dt>toc</dt>
+        <dd>
+          <button popovertarget="toc">open</button>
+          <nav id=toc popover=manual>
+            <h2>ToC</h2>
+            <button popovertarget="toc" popovertargetaction="hide">❌</button>
+            <ol>
+              <li><a href="#暗号が破られるとは">暗号が破られるとは?</a>
+              <li><a href="#pqc-移行の声明">PQC 移行の声明</a>
+              <li><a href="#何が破られたのか">何が破られたのか?</a>
+              <li><a href="#p-256-なのか">P-256 なのか?</a>
+              <li><a href="#量子コンピュータ無き耐量子暗号への移行">量子コンピュータ無き耐量子暗号への移行</a>
+              <li><a href="#日本の-pqc">日本の PQC</a>
+              <li><a href="#outro">Outro</a>
+            </ol>
+          </nav>
+        </dd>
+      </div>
+    </dl>
+
+    <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/article.css?260211_230947>
+    <article>
+      <h1><a href="">AI 時代の「暗号化」の危機と、急がれる PQC 移行</a></h1>
+      <p>先週から「AI が暗号化を破ったかもしれない」「PQC への移行が急がれる」などと話題になっている。
+      <p>何が起こったのか?どれが破られたのか? 確かなことは全く公開されていないが、断片から推測される情報が色々ある。
+      <p>一方、移行を前倒しするという方針自体は、事実上の合意事項となった。
+      <p>AI が未解決の問題領域まで手を伸ばしたこの時代、「暗号通信」を安全に運用することは、非常に難しくなった。
+      <p>この記事は、<a href="https://qiita.com/advent-calendar/2026/cyber-security-by-jxck" target=_blank>サイバーセキュリティアドベントカレンダー</a> 5 日目である。
+      <section>
+        <h2 id="暗号が破られるとは"><a href="#暗号が破られるとは">暗号が破られるとは?</a></h2>
+        <p>そもそも「暗号が破られた」とはどういうことだろうか?
+        <p>我々が日常的に使っている暗号化には、大きく 2 つのフェーズがある。
+        <p>Alice と Bob が暗号通信をしたければ、2 人は同じ鍵を使ってメッセージを暗号化すれば良い。
+        <p>これを「共通鍵暗号」と言い、&quot;AES&quot; が業界標準として使われている。
+        <p>しかし「Alice と Bob はどうやってその鍵を共有するのか?」という問題が出る。
+        <p>そこで、「Alice と Bob だけが同じ鍵を共有できるが、間で盗み見ている Eve には鍵がわからない」という方式を用いて「鍵交換」を行う。
+        <p>ここに使われるのが「公開鍵暗号方式」で、RSA などが出てくる場面だが、今はもうかなり種類がある。
+        <ul>
+          <li>RSA: 素因数分解の難しさを使う鍵交換
+          <li>ECDHE: 楕円曲線の離散対数問題を使う鍵交換
+          <li>ML-KEM: 格子暗号という理論を使う鍵交換
+        </ul>
+        <p>どれも共通して「計算は簡単だが、逆算は難しい」という性質をもとにしているため、「逆も非常に速く計算できてしまった」ということがあると、前提が崩壊してしまう。
+        <p>特に危ういのが RSA だ。「大きな素数を 2 つ掛けるのは一瞬だが、因数分解は大変」という性質は、コンピュータが速くなると解けてしまうため、掛ける素数を大きくすることで対応してきた。
+        <p>しかし、量子コンピュータは、RSA や ECDHE が基本とする問題を「今までと比較にならないくらい速く解いてしまうかもしれない」ということがわかっているのだ。
+        <p>そのため、「量子コンピュータが来ても簡単には解けない方式」として ML-KEM が開発された。こうした量子コンピュータ耐性のある暗号方式は、PQC(Post-Quantum Cryptography) と呼ばれる。
+        <p>「量子コンピュータが実用化される前に PQC に移行しよう。大体 2035 年くらいだろう。」というのが大まかな見立てで、ML-KEM が米国の NIST の標準に採用されたのが 2024 年なので、今まさに世界が移行中という状況だ。
+        <p>AES の方はどうか?というと、量子コンピュータが実現したら「探索範囲は減らせる」ことがわかっているが、すぐに危殆化するわけではないとされ、鍵交換の移行の方が優先されている。
+      </section>
+      <section>
+        <h2 id="pqc-移行の声明"><a href="#pqc-移行の声明">PQC 移行の声明</a></h2>
+        <p>ここ 2 週間ほど、それが話題になっている。
+        <p>非常にわかりにくいというか、ややこしいのだが、時期的に 2 つの話が同時に起こった。
+        <p>1 個目は 11/30 に Anthropic が発表した、AI を使った格子暗号の研究だ。
+        <ul>
+          <li><a href="https://github.com/anthropics/formal-math/tree/main/lattices" target=_blank>https://github.com/anthropics/formal-math/tree/main/lattices</a>
+        </ul>
+        <p>これは、PQC である ML-KEM の方を破ったかのように出てきた。
+        <p>しかし、よく見ると結果は理論上のもので、リポジトリ自身にも「ML-KEM のパラメータに対しては実用的ではない」と書かれており、みんなが肩透かしを食らった。そのため、こちらは無視して良い。
+        <p>ところが、その 2 日後の 12/2 に、NSA(国家安全保障局), CISA(サイバーセキュリティ・インフラセキュリティ庁), ONCD(国家サイバー長官室) が、以下のような共同声明を出した。
+        <ul>
+          <li>
+            Joint Statement from ONCD, NSA, and CISA on Recent Advances in Cryptographic and Cybersecurity Capabilities
+            <ul>
+              <li><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/" target=_blank>https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/</a>
+            </ul>
+          </li>
+        </ul>
+        <p>要するに「米国の AI 企業から、暗号通信に影響する発見が報告された。すぐ脅威になるものではないが、業界は PQC 移行を早めてほしい」というものだ。「具体的に何が破られたのか」という話はしておらず、「すぐに広範な影響が出る」という話でもなかった。
+        <p>そのため、最初は 1 個目の話が本当で ML-KEM が破られたのだとか、いやいや RSA が既に解読されているに違いないとか、P=NP が証明されて世界滅亡のカウントダウンだとか、様々な憶測を呼んだ。
+        <p>ところが、12/5 には OpenAI と Anthropic から共同声明が出た。
+        <ul>
+          <li>
+            暗号技術の最近の進展に関する OpenAI と Anthropic の共同声明 | OpenAI
+            <ul>
+              <li><a href="https://openai.com/ja-JP/index/joint-statement-recent-advances-cryptography/" target=_blank>https://openai.com/ja-JP/index/joint-statement-recent-advances-cryptography/</a>
+            </ul>
+          </li>
+        </ul>
+        <p>この中で少しだけはっきりしたのが、以下だ。
+        <ul>
+          <li>一部の暗号技術に弱点があることを、それぞれ独立に発見した
+          <li>NIST の PQC 標準 (つまり ML-KEM) には影響しない
+          <li>一般への脅威はすぐにはないが、PQC 移行は進めた方が良い
+          <li>政府の 12/2 の共同声明はこれに関連する
+          <li>1 個目の格子暗号の論文とは無関係
+        </ul>
+        <p>つまり、1 個目とは比較にならない本当の脅威が見つかり、政府に報告した結果、前述の声明が出たということだ。
+        <p>同じく 12/2 ~ 3 に、政府の声明を受け、多くの企業から「PQC 移行を前倒しする」といった内容の声明が続いた。
+        <ul>
+          <li>
+            Google
+            <ul>
+              <li><a href="https://blog.google/innovation-and-ai/technology/safety-security/post-quantum-cryptography-statement/" target=_blank>https://blog.google/innovation-and-ai/technology/safety-security/post-quantum-cryptography-statement/</a>
+            </ul>
+          </li>
+          <li>
+            AWS
+            <ul>
+              <li><a href="https://aws.amazon.com/jp/blogs/security/accelerating-the-adoption-of-post-quantum-cryptography/" target=_blank>https://aws.amazon.com/jp/blogs/security/accelerating-the-adoption-of-post-quantum-cryptography/</a>
+            </ul>
+          </li>
+          <li>
+            Cloudflare
+            <ul>
+              <li><a href="https://blog.cloudflare.com/project-quantum-leap/" target=_blank>https://blog.cloudflare.com/project-quantum-leap/</a>
+            </ul>
+          </li>
+          <li>
+            Mozilla
+            <ul>
+              <li><a href="https://blog.mozilla.org/en/mozilla/post-quantum-transition/" target=_blank>https://blog.mozilla.org/en/mozilla/post-quantum-transition/</a>
+            </ul>
+          </li>
+          <li>
+            Let&apos;s Encrypt
+            <ul>
+              <li><a href="https://letsencrypt.org/2026/12/03/crypto-algorithms.html" target=_blank>https://letsencrypt.org/2026/12/03/crypto-algorithms.html</a>
+            </ul>
+          </li>
+          <li>
+            Cisco
+            <ul>
+              <li><a href="https://blogs.cisco.com/security/ai-just-stress-tested-post-quantum-cryptography-dont-pause-accelerate" target=_blank>https://blogs.cisco.com/security/ai-just-stress-tested-post-quantum-cryptography-dont-pause-accelerate</a>
+            </ul>
+          </li>
+          <li>etc
+        </ul>
+        <p>ちなみに、今日に至るまで日本の国家サイバー統括室からは、なんの声明も出ていない。
+      </section>
+      <section>
+        <h2 id="何が破られたのか"><a href="#何が破られたのか">何が破られたのか?</a></h2>
+        <p>Cloudflare の CEO は X に以下のようにポストした。
+        <blockquote cite="https://x.com/eastdakota/status/2128329678633287903">
+          <p>Do not ignore this. Do not underestimate it.
+          <p>Yes, we were briefed on something. Yes, it&apos;s a big deal.
+          <p>No, we can&apos;t give you all the details yet.
+          <p>But it is urgent to move encrypted systems to post-quantum
+          <p>(maybe more appropriately called post-AI) standards.
+          <p>これを無視しないでください。軽く見ないでください。
+          <p>はい、私たちは何らかの説明を受けました。
+          <p>はい、これは重大な問題です。
+          <p>いいえ、まだすべての詳細をお伝えすることはできません。
+          <p>しかし、暗号化システムをポスト量子(もしかするとポスト AI と呼ぶ方が適切かもしれません)
+          <p>の基準に移行することは急務です。
+          <p>
+          </p>
+          <p>&mdash; <cite><a href="https://x.com/eastdakota/status/2128329678633287903" target=_blank>https://x.com/eastdakota/status/2128329678633287903</a></cite>
+        </blockquote>
+        <p>リプライに対して、こうも言っている。
+        <blockquote>
+          <p>Assume anything that uses RSA or Elliptic Curve cryptography.
+          <p>RSA または楕円曲線暗号を使用するものはすべて想定してください。
+        </blockquote>
+        <p>情報共有を受けている人間が、開示もできない情報について、このように不安を煽るような形で投稿するのは、非常に良くない。
+        <p>そしてやはり、具体的な話は公式には出てこないため、詮索合戦が始まる。
+        <p>この懐疑に反応して、翌 12/3 にビットコインが下落した。ウォレットを盗まれると戻ってこないため、現金への退避が加速したようだ。
+        <ul>
+          <li>
+            ビットコイン 15%急落、5 万ドル割れ迫る AI の暗号解読リスク浮上 - 日本経済新聞
+            <ul>
+              <li><a href="https://www.nikkei.com/article/DGXZQOGN03CVL0T01C26A2000000/" target=_blank>https://www.nikkei.com/article/DGXZQOGN03CVL0T01C26A2000000/</a>
+            </ul>
+          </li>
+        </ul>
+        <p>これを受け、Coinbase の CEO は &quot;Code Red&quot; (US 企業の社内緊急事態宣言) を出した。
+        <ul>
+          <li>
+            暗号資産大手 Coinbase が「コードレッド」 耐量子暗号移行を最優先に……「自社も暗号資産も安全」とも強調 - ITmedia NEWS
+            <ul>
+              <li><a href="https://www.itmedia.co.jp/news/article/2612/04/2000003728/" target=_blank>https://www.itmedia.co.jp/news/article/2612/04/2000003728/</a>
+            </ul>
+          </li>
+        </ul>
+        <p>自社の預かっているコインを守るのもそうだが、ビットコインそのものの信用が暗号システム上に成り立っているため、ここが危殆化すると価値そのものが毀損し、市場が崩壊してしまう。
+        <p>暗号が破られると困るのは、通信だけではないのだ。
+      </section>
+      <section>
+        <h2 id="p-256-なのか"><a href="#p-256-なのか">P-256 なのか?</a></h2>
+        <p>12/2 に NSA は、以下のようなドキュメントも公開している。実務向けの技術的な補足といった位置づけだ。
+        <ul>
+          <li>
+            Immediate Actions to Push Toward Post-Quantum
+            <ul>
+              <li><a href="https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF" target=_blank>https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF</a>
+            </ul>
+          </li>
+        </ul>
+        <p>書かれているのは「今の暗号化周りの設定を棚卸しして、見直そう」ということだが、一部具体的な話もある。例えば以下だ。
+        <blockquote>
+          <p>Record which algorithms each system uses for key establishment, signatures, and certificates,
+          <p>particularly checking for algorithms not approved in CNSA 2.0 or CNSA 1.0
+          <p>(e.g., DSA, elliptic curves other than P-384 or P-521 for ECDH or ECDSA, EdDSA,
+          <p>deprecated Diffie-Hellman groups, pairing-based cryptography).
+          <p>各システムが鍵の確立、署名、および証明書にどのアルゴリズムを使用しているかを記録し、
+          <p>特に CNSA 2.0 または CNSA 1.0 で承認されていないアルゴリズム
+          <p>(例:DSA、ECDH または ECDSA 用の P-384 または P-521 以外の楕円曲線、EdDSA、
+          <p>非推奨の DH 群、ペアリングベースの暗号)がないかを確認する。
+        </blockquote>
+        <p>CNSA とは、NSA が国家安全保障システム(NSS)向けに定めている暗号ガイドラインだ。最新は CNSA 2.0 だが、今はまだ 1.0 が運用されている。
+        <p>CNSA 1.0 の中で、楕円曲線は既に &quot;P-384&quot; だけに絞られている。今回の文書は &quot;P-521&quot; も許容しているが、どちらにせよ &quot;P-256&quot; は、NSS 向けには既に推奨ではない選択だったのだ。
+        <p>これに対して、業界の対応が次々アナウンスされる。
+        <p>例えば Google は CA とブラウザを両方持っているが、この両方で PKI の対応をアナウンスした。
+        <ul>
+          <li>
+            Keeping HTTPS Connections Safe in Chrome
+            <ul>
+              <li><a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/" target=_blank>https://blog.google/security/keeping-https-connections-safe-in-chrome/</a>
+            </ul>
+          </li>
+          <li>
+            December 2026 - Issuing CA Defaults and Cryptographic Updates | Public Key Infrastructure
+            <ul>
+              <li><a href="https://developers.google.com/public-key-infrastructure/updates/december2026-issuing-ca-defaults" target=_blank>https://developers.google.com/public-key-infrastructure/updates/december2026-issuing-ca-defaults</a>
+            </ul>
+          </li>
+        </ul>
+        <p>内容は以下だ。
+        <ul>
+          <li>ブラウザ(Chrome) は、ECDSA P-256 (secp256r1) を使う認証局を、2027/3/15 をもって信用しなくなる。
+          <li>CA(Google Trust Services) は、2027/3/15 までに 自社の P-256 の中間 CA 証明書をすべて失効させる
+        </ul>
+        <p>調べてみると、11 月に発行された証明書のうち、P-256 の鍵を持つ CA が発行したものは 27.5% と、それなりにある。
+        <ul>
+          <li>
+            Chrome P-256 CA distrust: which CAs, 27.5% of certs | ctlogs.dev
+            <ul>
+              <li><a href="https://ctlogs.dev/blog/post-quantum-tls-certificates" target=_blank>https://ctlogs.dev/blog/post-quantum-tls-certificates</a>
+            </ul>
+          </li>
+        </ul>
+        <p>既に関連する CA などとは連携しているというが、3 ヶ月しかないため、かなり急ピッチと言える。
+        <p>このあたりから、「やはり P-256 をはじめとする楕円曲線暗号がやられたのではないか」という風潮になった。
+        <p>ただ、これも「そもそも非推奨になりつつある暗号方式を、ちゃんと移行していこう」という話であり、「P-256 がやられた」という公式の発表もないため、なんとも釈然としない。
+        <p>わかっているのは、前倒しが必要なくらいの何かが AI によって起こっており、その対応は非常にタイトなスケジュールでおりてくるということだ。
+      </section>
+      <section>
+        <h2 id="量子コンピュータ無き耐量子暗号への移行"><a href="#量子コンピュータ無き耐量子暗号への移行">量子コンピュータ無き耐量子暗号への移行</a></h2>
+        <p>今までは「量子コンピュータが来たら今の暗号化が破られるかもしれないから、破りにくい新しい暗号を作ろう」というのを PQC としてやってきた。
+        <p>しかし今は、「AI が今使われている暗号の一部を解き始めたかもしれない、新しいものに移行しよう。ここでも PQC が使える。」という文脈にシフトした。
+        <p>これまで「量子コンピュータの実用化」も「PQC への移行」も、それなりに時間がかかるだろうとされていた。
+        <p>しかし、量子コンピュータはまだ来ていないのに、AI のせいで「PQC への移行が今すぐ必要」になってしまったのだ。
+        <p>NSA の CNSA 2.0 のロードマップでは、以下のようになっていた。
+        <ul>
+          <li>
+            Q: What timeframe information can NSA provide for adoption of CNSA 2.0?
+            <ul>
+              <li><a href="https://www.nsa.gov/Portals/75/documents/CNSA%20Suite%20documents%2009-2026/CSI_CNSA_2.0_FAQ_.pdf" target=_blank>https://www.nsa.gov/Portals/75/documents/CNSA%20Suite%20documents%2009-2026/CSI_CNSA_2.0_FAQ_.pdf</a>
+            </ul>
+          </li>
+          <li>2026 年末: 新規調達は PQC 対応が必須
+          <li>2030 年末: PQC をサポートできない機器を段階的に廃止
+          <li>2031 年末: PQC の使用を原則必須化
+          <li>2035 年: 完全移行完了
+        </ul>
+        <p>また NIST は、この廃止を前倒しする積極的なスケジュールを近日公開するとしている。
+        <ul>
+          <li>
+            NIST Statement on Implications of Recent Research on Cryptographic Security | NIST
+            <ul>
+              <li><a href="https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security" target=_blank>https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security</a>
+            </ul>
+          </li>
+        </ul>
+        <p>「といっても期限までまだあるから、今急ぐ必要はないのでは?」と思うかもしれないが、そうではない。
+        <p>暗号の世界では <strong>Harvest Now, Decrypt Later</strong> (HNDL) という脅威がある。要するに「今は解読できないデータだが、取っておいて、解読できるようになってから解く」という、シンプルだが無視できない手法だ。
+        <p>移行を後ろ倒しすると、脅威アクターが Harvest できるチャンスを増やすことになる。
+        <p>そして今、楕円曲線を使っているデータを取っておけば、近い将来開けるチャンスがあるかも、と脅威アクター側が期待できるボーナスタイムに入っているのだ。
+        <p>現実的には、2027, 2028 年が PQC への一大移行の年となるのだろう。
+      </section>
+      <section>
+        <h2 id="日本の-pqc"><a href="#日本の-pqc">日本の PQC</a></h2>
+        <p>ちなみに、日本も諸外国の動向を見て、それをほぼ真似た移行期限を掲げている。
+        <ul>
+          <li>
+            政府機関等における耐量子計算機暗号(PQC)への移行について(中間とりまとめ)
+            <ul>
+              <li><a href="https://www.cas.go.jp/jp/seisaku/pqc/pdf/report_202511.pdf" target=_blank>https://www.cas.go.jp/jp/seisaku/pqc/pdf/report_202511.pdf</a>
+              <li>「原則として、2035 年を目処に、耐量子計算機暗号(PQC)へ移行を行うこととする。」
+            </ul>
+          </li>
+        </ul>
+        <p>ところが前述の通り、今回の一連の流れの中で、PQC 移行の旗振り役である「国家サイバー統括室」からは、なんの声明も出ていない。
+        <p>米国の企業は、政府と連携して声明の準備をしていただろう。そして、政府は OpenAI と Anthropic からの報告を受けて今回の声明に至った。
+        <p>日本が事前にどこまで連携できていたかは、公表資料からはわからない。かといって「米国が声明を出したので、日本もとりあえず出します」と便乗するにも、準備が必要になる。
+        <p>国家サイバー統括室が掲げていた、同盟・同志国との「顔の見える関係」は、まだ築けていないのかもしれない。
+        <p>この先、こうした差が、致命的な出遅れを引き起こさないことを願いたい。
+      </section>
+      <section>
+        <h2 id="outro"><a href="#outro">Outro</a></h2>
+        <p>次回は、具体的に暗号方式を PQC に移行していく上で、やるべきことと注意点をまとめる。
+      </section>
+    </article>
+  </main>
+  <hr>
+
+  <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/footer.css?250125_012543>
+  <footer>
+    <p class=copyright><small>Copyright &copy; 2016 <a href=https://jxck.io>Jxck</a>. All Rights Reserved.</small> See <small><a href=https://jxck.io/policies/site.html>Site Policy</a> and <a href=https://jxck.io/policies/privacy.html>Privacy Policy</a>.</small></p>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5a6d3cda77d54761ba2f5c3f56d17ceb"}'></script><!-- End Cloudflare Web Analytics -->
+  </footer>
+
+</body>
+</html>
