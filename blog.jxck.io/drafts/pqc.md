@@ -58,20 +58,20 @@ ML-KEM がアメリカの NIST の標準に採用されたのが 2024 年なの�
 
 これは、PQC である ML-KEM の方を破った、というような形で出てきた。
 
-ただ、よく見ると「この前提は何だ?実用的ではない」というような内容で、みんなが肩透かしを食らった。
+ただ、よく見ると結果は理論上のもので、リポジトリ自身にも「ML-KEM のパラメータに対しては実用的ではない」と書かれており、みんなが肩透かしを食らった。
 
 そのため、こちらは無視して良い。
 
-ところが、その 2 日後の 12/2 に、NSA(国家安全保障局), CISA(サイバーセキュリティ・インフラセキュリティ庁), ONCD(国家サイバー長官室) などが、同時に以下のような共同声明を出した。
+ところが、その 2 日後の 12/2 に、NSA(国家安全保障局), CISA(サイバーセキュリティ・インフラセキュリティ庁), ONCD(国家サイバー長官室) が、以下のような共同声明を出した。
 
 - Joint Statement from ONCD, NSA, and CISA on Recent Advances in Cryptographic and Cybersecurity Capabilities
   - https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/
 
-要するに「AI によって暗号解読が進むかもしれないから、業界は PQC 移行を早めてほしい」というものだ。
+要するに「米国の AI 企業から、暗号通信に影響する発見が報告された。すぐ脅威になるものではないが、業界は PQC 移行を早めてほしい」というものだ。
 
 そのため、最初は 1 個目の話が本当で ML-KEM が破られたのだとか、いやいや RSA が既に解読されているに違いないとか、P=NP が証明されて世界滅亡のカウントダウンだとか、色々な憶測を呼んだ。
 
-しかし、この時点では「具体的に何かが破られた」という話はしておらず、「すぐに影響が出る」という話でもないようだった。
+しかし、この時点では「具体的に何が破られたのか」という話はしておらず、「すぐに影響が出る」という話でもなかった。
 
 ところが、12/5 には OpenAI と Anthropic から共同声明が出た。
 
@@ -139,7 +139,7 @@ ML-KEM がアメリカの NIST の標準に採用されたのが 2024 年なの�
 
 # P-256 なのか?
 
-12/3 の米政府の声明には、以下のようなドキュメントがリンクされていた。実務向けの技術的な補足といった位置づけだ。
+12/2 NSA は、以下のようなドキュメントも公開している。実務向けの技術的な補足といった位置づけだ。
 
 - Immediate Actions to Push Toward Post-Quantum
   - https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF
@@ -152,20 +152,20 @@ CNSA とは、NSA が推奨する暗号アルゴリズムのガイドライン�
 
 最新は CNSA 2.0 だが、今はまだ 1.0 が運用されている状況だ。
 
-この中で、「P-384, P-521 以外はやめよう」となっている。これは楕円曲線暗号に使う曲線の話で、1 つ前に「P-256」という少し古いものがあるため、それはやめようという話だ。
+この中で、「P-384, P-521 以外はやめよう」となっている。これは楕円曲線暗号に使う曲線の話で、並びに「P-256」という鍵長が短いものがあるため、それはやめようという話だ。
 
 そして、早速業界の反応が始まった。
 
 例えば 12/3 の Chrome のこれだ。
 
-- Accelerating Mozilla's post-quantum cryptography transition
-  - https://blog.mozilla.org/en/mozilla/post-quantum-transition/
+- Keeping HTTPS Connections Safe in Chrome
+  - https://blog.google/security/keeping-https-connections-safe-in-chrome/
 
 ECDSA P-256 (secp256r1) の署名を使っている認証局は、2027/3/15 をもって信用しなくなるという。
 
 3/15 とは、3 ヶ月後だ。そんなにすぐ移行できるのだろうか?
 
-調べてみると、古いとはいえ 27.5% とそれなりにある。
+調べてみると、2026 年 11 月に発行された証明書のうち、P-256 の鍵を持つ CA が発行したものは 27.5% と、それなりにある。
 
 - Chrome P-256 CA distrust: which CAs, 27.5% of certs | ctlogs.dev
   - https://ctlogs.dev/blog/post-quantum-tls-certificates
@@ -175,7 +175,7 @@ ECDSA P-256 (secp256r1) の署名を使っている認証局は、2027/3/15 を�
 - December 2026 - Issuing CA Defaults and Cryptographic Updates | Public Key Infrastructure
   - https://developers.google.com/public-key-infrastructure/updates/december2026-issuing-ca-defaults
 
-同じく 2027/3/15 までに P-256 は全部失効し、新規発行も停止していくようだ。
+同じく 2027/3/15 までに P-256 の中間 CA を全部失効するという。P-384 以上の中間 CA を用意するまで、ECDSA の発行を一時的に止める可能性もあるようだ。
 
 このあたりから、やはり P-256 をはじめとする楕円曲線暗号がやられたのではないか、という風潮になった。
 
@@ -187,7 +187,7 @@ ECDSA P-256 (secp256r1) の署名を使っている認証局は、2027/3/15 を�
 
 今までは「量子コンピュータが来たら今の暗号化が破られるかもしれないから、破りにくい新しい暗号を作ろう」というのを PQC としてやってきた。
 
-しかし今は、「AI が古めの暗号を解き始めたかもしれない、新しいものに移行しよう。ここでも PQC が使える。」という文脈にシフトした。
+しかし今は、「AI が今使われている暗号の一部を解き始めたかもしれない、新しいものに移行しよう。ここでも PQC が使える。」という文脈にシフトした。
 
 量子コンピュータが来るよりも前に、AI のせいで PQC 移行が進むのは、ちょっとおもしろい。
 
