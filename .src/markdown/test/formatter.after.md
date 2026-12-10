@@ -7,3 +7,22 @@
 > this is block quote
 >
 > これはブロッククオート
+
+インライン &nbsp; は残す。
+
+> quote
+>
+> &nbsp;
+
+- &nbsp;
+
+```html
+&nbsp;
+```
+
+
+### nbsp only
+
+#### next
+
+last

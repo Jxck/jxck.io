@@ -366,13 +366,40 @@ function serialize(node, option) {
 }
 
 /**
+ * `&nbsp;` だけの段落かどうか
+ * @param {Node} node
+ * @returns {boolean}
+ */
+function is_nbsp(node) {
+  if (node.name !== `p`) return false
+  if (node.children.length !== 1) return false
+  const child = node.children.at(0)
+  return child.name === `text` && child.text.trim() === `&nbsp;`
+}
+
+/**
+ * 本文中 (root / section 直下) にある `&nbsp;` だけの段落を AST から取り除く
+ * blockquote / li / pre / html の中は対象外
+ * heading の改行数は前の兄弟を見て決まるため、serialize 時ではなく AST から消す
+ * @param {Node} node
+ * @returns {Node}
+ */
+function strip_nbsp(node) {
+  if ([`root`, `section`].includes(node.name)) {
+    node.children = node.children.filter((child) => is_nbsp(child) === false)
+  }
+  node.children.forEach((child) => strip_nbsp(child))
+  return node
+}
+
+/**
  * Convert Markdown AST to Markdown
  * @param {string} md
  * @param {Object} [option]
  * @returns {string}
  */
 export function format(md, option) {
-  const ast = decode(md)
+  const ast = strip_nbsp(decode(md))
   return serialize(ast, option).trim()
 }
 
