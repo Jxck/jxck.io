@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" font-family="Helvetica Neue, Helvetica, Arial, Hiragino Sans, Noto Sans JP, sans-serif" font-size="14">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4a5568"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2b6cb0"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2f855a"/>
+    </marker>
+  </defs>
+  <style>
+    .col-bg { fill: #f7f8fa; stroke: #d0d5dd; stroke-width: 1; }
+    .col-mac { fill: #f7f8fa; }
+    .col-public { fill: #f0fdf4; stroke: #a7dcb8; }
+    .col-title { font-size: 16px; font-weight: 700; fill: #1a202c; }
+    .col-sub { font-size: 12px; fill: #5b6472; }
+    .box { fill: #ffffff; stroke: #4a5568; stroke-width: 1.5; rx: 6; }
+    .box-ro { fill: #fff7ed; stroke: #c05621; stroke-width: 1.5; rx: 6; }
+    .box-blue { fill: #ebf4ff; stroke: #2b6cb0; stroke-width: 1.5; rx: 6; }
+    .box-green { fill: #ffffff; stroke: #2f855a; stroke-width: 1.5; rx: 6; }
+    .t { font-size: 14px; font-weight: 700; fill: #1a202c; }
+    .s { font-size: 12px; fill: #2d3748; }
+    .m { font-size: 12px; fill: #2d3748; font-family: Menlo, SFMono-Regular, Consolas, monospace; }
+    .edge { fill: none; stroke: #4a5568; stroke-width: 1.5; marker-end: url(#arrow); }
+    .edge-blue { fill: none; stroke: #2b6cb0; stroke-width: 1.5; marker-end: url(#arrow-blue); }
+    .edge-green { fill: none; stroke: #2f855a; stroke-width: 1.5; stroke-dasharray: 5 4; marker-end: url(#arrow-green); }
+    .edge-label { font-size: 11.5px; fill: #4a5568; }
+    .edge-label-green { font-size: 11.5px; fill: #2f855a; }
+    .band { fill: #f7f8fa; stroke: #d0d5dd; stroke-width: 1; rx: 6; }
+    .title { font-size: 20px; font-weight: 700; fill: #1a202c; }
+    .note { font-size: 12px; fill: #5b6472; }
+  </style>
+
+  <rect width="1280" height="760" fill="#ffffff"/>
+  <text x="24" y="36" class="title">mozaic.fm VTT: mp3 から配信品質の字幕を作り、聞いた人と直し続ける loop</text>
+
+  <!-- columns -->
+  <rect x="24"  y="60" width="296" height="470" class="col-bg"/>
+  <rect x="352" y="60" width="296" height="470" class="col-bg"/>
+  <rect x="680" y="60" width="272" height="470" class="col-bg"/>
+  <rect x="984" y="60" width="272" height="470" class="col-bg col-public"/>
+
+  <text x="36"  y="84" class="col-title">1. 初稿生成 (Mac)</text>
+  <text x="36"  y="102" class="col-sub">transcribe.sh。whisper は VPS では回さない</text>
+  <text x="364" y="84" class="col-title">2. 構造系の後処理</text>
+  <text x="364" y="102" class="col-sub">/vtt transcribe。タスク 1-10 を順に</text>
+  <text x="692" y="84" class="col-title">3. 本文の照合</text>
+  <text x="692" y="102" class="col-sub">/vtt shownote。本文行だけを直す</text>
+  <text x="996" y="84" class="col-title">4. 配信と修正の還元</text>
+  <text x="996" y="102" class="col-sub">working tree = 配信元。誰でも直せる</text>
+
+  <!-- col 1 -->
+  <rect x="40" y="120" width="264" height="74" class="box"/>
+  <text x="52" y="142" class="t">入力</text>
+  <text x="52" y="162" class="m">files.mozaic.fm/mozaic-ep&lt;N&gt;.mp3</text>
+  <text x="52" y="182" class="s">Show Note (episodes/&lt;N&gt;/*.md) から用語集</text>
+
+  <rect x="40" y="218" width="264" height="112" class="box"/>
+  <text x="52" y="240" class="t">whisper-cli (large-v3)</text>
+  <text x="52" y="260" class="s">15 分 chunk + 60 秒 overlap で実行</text>
+  <text x="52" y="278" class="s">VAD で無音の幻覚を防ぐ (model 無しは fail)</text>
+  <text x="52" y="296" class="s">用語集を --prompt で chunk 先頭にだけ渡す</text>
+  <text x="52" y="314" class="s">caffeinate で App Nap を避ける</text>
+
+  <rect x="40" y="354" width="264" height="60" class="box-ro"/>
+  <text x="52" y="376" class="t">.vtt0  (生出力、chmod 400)</text>
+  <text x="52" y="396" class="s">以後一切変更しない。diff の基準</text>
+
+  <rect x="40" y="438" width="264" height="74" class="box"/>
+  <text x="52" y="460" class="t">.vtt  (作業コピー)</text>
+  <text x="52" y="480" class="s">dict.csv で置換 (replace.rb)</text>
+  <text x="52" y="498" class="s">cue gap ルールを適用 (2 秒未満を閉じる)</text>
+
+  <path d="M 172 194 L 172 218" class="edge"/>
+  <path d="M 172 330 L 172 354" class="edge"/>
+  <path d="M 172 414 L 172 438" class="edge"/>
+  <text x="180" y="430" class="edge-label">copy</text>
+
+  <!-- col 2 -->
+  <rect x="368" y="120" width="264" height="150" class="box"/>
+  <text x="380" y="142" class="t">再書き起こし (タスク 1-5)</text>
+  <text x="380" y="162" class="s">空 cue / 5 秒以上のギャップ /</text>
+  <text x="380" y="180" class="s">日英以外の文字 / 1 行 50 文字超 /</text>
+  <text x="380" y="198" class="s">同一文字列 5 連続 (ハルシネーション)</text>
+  <text x="380" y="222" class="s">区間を ffmpeg で切り出し whisper に掛け直す</text>
+  <text x="380" y="240" class="s">該当 cue だけ差し替える (全編は回さない)</text>
+  <text x="380" y="258" class="s">固有名詞の誤認識は dict.csv へ還元 (5.5)</text>
+
+  <rect x="368" y="294" width="264" height="56" class="box"/>
+  <text x="380" y="316" class="t">本文の整形 (タスク 6-8)</text>
+  <text x="380" y="336" class="s">空白 / 改行位置 / タイムスタンプの矛盾検出</text>
+
+  <rect x="368" y="374" width="264" height="138" class="box"/>
+  <text x="380" y="396" class="t">alignment と分割 (タスク 9-10)</text>
+  <text x="380" y="416" class="s">WhisperX (wav2vec2) で時刻だけ寄せ直す</text>
+  <text x="380" y="434" class="s">drift guard: 15 秒超の移動は元時刻を維持</text>
+  <text x="380" y="452" class="s">word 時刻で 50 文字超の cue を分割</text>
+  <text x="380" y="470" class="s">読点 -> 句境界 -> JSON spec の手動</text>
+  <text x="380" y="494" class="s">本文 diff 0 と時刻の単調性を機械確認</text>
+
+  <path d="M 500 270 L 500 294" class="edge"/>
+  <path d="M 500 350 L 500 374" class="edge"/>
+
+  <!-- col 3 -->
+  <rect x="696" y="120" width="240" height="96" class="box-blue"/>
+  <text x="708" y="142" class="t">wiki ingest 前提条件</text>
+  <text x="708" y="162" class="s">monthly ecosystem / platform 回は</text>
+  <text x="708" y="180" class="s">/wiki ingest &lt;N&gt; の commit を確認</text>
+  <text x="708" y="198" class="s">無ければ fail-closed で先に回す</text>
+
+  <rect x="696" y="240" width="240" height="152" class="box"/>
+  <text x="708" y="262" class="t">台本照合 (全文を通読)</text>
+  <text x="708" y="282" class="s">台本: Show Note + wiki page + raw 本文</text>
+  <text x="708" y="300" class="s">誤認識した固有名詞を台本の表記へ復元</text>
+  <text x="708" y="318" class="s">発話は言い換えない (JS は JS のまま)</text>
+  <text x="708" y="336" class="s">推測で直さない。曖昧なら ★ を残す</text>
+  <text x="708" y="360" class="s">書き戻しは検証付きの一括適用 script</text>
+  <text x="708" y="378" class="s">時刻行と空行の diff が空かを機械検証</text>
+
+  <rect x="696" y="416" width="240" height="96" class="box"/>
+  <text x="708" y="438" class="t">完了ゲート (全て green)</text>
+  <text x="708" y="458" class="s">cue gap / 50 文字 / 空 cue / 5 秒 gap /</text>
+  <text x="708" y="476" class="s">非日英の文字 / 5 連続 / 時刻の矛盾</text>
+  <text x="708" y="496" class="s">check:vtt (strict profile) も全件に掛かる</text>
+
+  <path d="M 816 216 L 816 240" class="edge"/>
+  <path d="M 816 392 L 816 416" class="edge"/>
+
+  <!-- col 4 -->
+  <rect x="1000" y="120" width="240" height="78" class="box-green"/>
+  <text x="1012" y="142" class="t">vtt.mozaic.fm/*.vtt</text>
+  <text x="1012" y="162" class="s">git 管理。人が diff を見て commit する</text>
+  <text x="1012" y="180" class="s">h2o が working tree をそのまま配信</text>
+
+  <rect x="1000" y="222" width="240" height="96" class="box-green"/>
+  <text x="1012" y="244" class="t">player の字幕描画</text>
+  <text x="1012" y="264" class="s">&lt;audio&gt;&lt;track kind="captions"&gt;</text>
+  <text x="1012" y="282" class="s">track.mode = hidden で時刻計算のみ任せる</text>
+  <text x="1012" y="300" class="s">active cue を textContent で自前描画</text>
+
+  <rect x="1000" y="342" width="240" height="170" class="box-green"/>
+  <text x="1012" y="364" class="t">公開エディタ (VTT タブ)</text>
+  <text x="1012" y="384" class="s">認証なし。保存 = 配信への即時反映</text>
+  <text x="1012" y="402" class="s">PUT: If-Match (412) / strict (422) /</text>
+  <text x="1012" y="420" class="s">rate limit (429) / snapshot / atomic write</text>
+  <text x="1012" y="438" class="s">GET も同じ validator で fail-closed</text>
+  <text x="1012" y="456" class="s">duration slider / 競合 error /</text>
+  <text x="1012" y="474" class="s">★ 未処理 cue の件数表示、live preview</text>
+  <text x="1012" y="498" class="s">Trusted Types を CSP で enforce</text>
+
+  <path d="M 1120 198 L 1120 222" class="edge"/>
+  <path d="M 1120 318 L 1120 342" class="edge"/>
+
+  <!-- edges between columns -->
+  <path d="M 304 475 C 336 475 336 160 368 160" class="edge"/>
+  <path d="M 632 440 C 664 440 664 170 696 170" class="edge"/>
+  <path d="M 936 464 C 968 464 968 160 1000 160" class="edge"/>
+  <text x="942" y="150" class="edge-label">commit</text>
+
+  <!-- feedback loops (green dashed) -->
+  <path d="M 1240 430 C 1276 430 1276 170 1240 170" class="edge-green"/>
+  <text x="36" y="562" class="edge-label-green">緑の破線: 公開エディタの保存は working tree の *.vtt に uncommitted のまま溜まり、人が git diff を見て commit する (事後レビュー)。成功 PUT ごとの snapshot が上書き消失に備える。辞書への還元 (下の帯) が次の回の初稿に効く</text>
+
+  <!-- bottom band -->
+  <rect x="24" y="600" width="1232" height="88" class="band"/>
+  <text x="36" y="624" class="col-title">還元 (次の回の初稿を良くする)</text>
+  <text x="36" y="648" class="s">dict.csv: 無文脈で安全かつ再出現しそうな誤認識の pair (1 万行超)。一般語と衝突する語 (テーブル -> Fable、バン -> Bun、炎 -> Hono) は入れない</text>
+  <text x="36" y="670" class="s">check.md: 文脈判断が要る誤認識の grep レシピ。機械検出は当たり付けで、誤認識の大半は通読でしか見つからない (ep210: 修正 146 件のうち機械検出は 2 割弱)</text>
+
+  <!-- footer -->
+  <text x="24" y="720" class="note">2026-10-16 時点: ep200 から ep218 の 19 本、57,491 cue を配信。★ が残る cue は 195。生出力 .vtt0 は配信しない (404)</text>
+  <text x="24" y="740" class="note">規約の正は vtt skill (/vtt &lt;N&gt; = transcribe -> wiki 前提 -> shownote -> gate)。cue gap ルールは player / editor / script が同じ関数を共有する</text>
+</svg>
