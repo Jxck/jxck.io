@@ -1,0 +1,2138 @@
+k:#9ECBFF">canonical</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> href</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">${path}.html</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">></span></span></code></pre>
+        <p>access_log で UA などを追えば、amphtml を見るクローラが追えるかもしれない。
+        <section>
+          <h3 id="js"><a href="#js">JS</a></h3>
+          <p>JS は一切許されない。JS が必要な表現などは AMP のライブラリとして用意されているカスタムエレメントを経由して実現する必要がある。
+          <p>特に JS がレンダリングブロックなど、余計なことをしている場合にパフォーマンスへの影響が大きいための制限だろう。
+          <p>このサイトは現時点では、コードスニペットのシンタックスハイライトと google analytics 以外には JS を使っていない。
+          <p>ハイライト用の JS は、無ければハイライトされないだけなので、とりあえず AMP 対応ページでは JS 自体を読み込まないようにした。
+          <p>google analytics については後述するコンポーネントがあるため、それを適用した。
+        </section>
+        <section>
+          <h3 id="css"><a href="#css">CSS</a></h3>
+          <p><code translate=no>&lt;link&gt;</code> による CSS の読み込みも禁止されている。
+          <p>しかし、<code translate=no>&lt;style&gt;</code> が禁止されているわけではないので、全ての CSS を結合して HTML 内に埋め込むようにした。
+          <p>これは、別途対応した以下のコンポーネント単位の読み込みによる最適化と競合しているが、仕様なのでしかたがない。
+          <p><a href="https://blog.jxck.io/entries/2016-02-15/loading-css-over-http2.html">HTTP2 を前提とした HTML+CSS コンポーネントのレンダリングパス最適化について</a>
+        </section>
+        <section>
+          <h3 id="amp-custom-element-対応"><a href="#amp-custom-element-対応">amp-custom-element 対応</a></h3>
+        </section>
+        <section>
+          <h3 id="amp-img"><a href="#amp-img">amp-img</a></h3>
+          <p>AMP-HTML 内では、<code translate=no>&lt;img&gt;</code> タグを直接書くことは禁止されており、代わりに、<code translate=no>&lt;amp-img&gt;</code> というカスタムタグを使用する。
+          <p><a href="https://www.ampproject.org/docs/reference/amp-img.html" target=_blank>amp-img</a>
+          <p>このタグには <code translate=no>width</code> <code translate=no>height</code> の記述が必須となっており、<code translate=no>layout=responsive</code> とすることでそのサイズ比を保ったままレスポンシブ表示してくれる。
+          <p>この記事では markdown から生成しているため、この指定はいちいち調べて URL の最後に <code translate=no>#widthxheight</code> などとサイズを付与しておき、AMP バージョンだけビルド時にそれを読むようにした。
+          <p>全てのイメージにサイズを付けるのは、特に既存のコンテンツがあるとなかなか難しそうな気がする。
+        </section>
+        <section>
+          <h3 id="amp-iframe"><a href="#amp-iframe">amp-iframe</a></h3>
+          <p>AMP-HTML 内では、<code translate=no>&lt;iframe&gt;</code> タグを直接書くことは禁止されており、代わりに、<code translate=no>&lt;amp-iframe&gt;</code> というカスタムタグを使用する。
+          <p><a href="https://www.ampproject.org/docs/reference/extended/amp-iframe.html" target=_blank>amp-iframe</a>
+          <p>ただし、このタグもまた制約が多い。一番大きいのは <em>位置</em> に対する制約だ。
+          <blockquote cite="https://www.ampproject.org/docs/reference/components/ampe> などは、先にレンダリングすることも可能だ。
+        <p>しかし、実際はそのたった 1 つの CSS のせいで、そこまでに揃っているコンポーネントもレンダリングされず、真っ白のままになる。
+      </section>
+      <section>
+        <h2 id="css-の遅延ロード"><a href="#css-の遅延ロード">CSS の遅延ロード</a></h2>
+        <p>この問題に対応するため、以下のような JS を用いて CSS を非同期ロードする方法がある。
+        <ul>
+          <li><a href="https://github.com/filamentgroup/loadCSS" target=_blank>https://github.com/filamentgroup/loadCSS</a>
+        </ul>
+        <p>スタイルが当たってない状態で表示されてほしくないコンポーネントには、<code translate=no>display: none</code> などをつけておき、ロードされたスタイルの中で表示されるようにする。
+        <p>この方法は、クリティカルレンダリングパスの改善方法の 1 つとして、多くのパフォーマンスエキスパートから推奨されている。
+        <ul>
+          <li><a href="https://developers.google.com/speed/docs/insights/OptimizeCSSDelivery" target=_blank>https://developers.google.com/speed/docs/insights/OptimizeCSSDelivery</a>
+          <li><a href="https://www.filamentgroup.com/lab/performance-rwd.html" target=_blank>https://www.filamentgroup.com/lab/performance-rwd.html</a>
+          <li><a href="https://www.lukew.com/ff/entry.asp?1756" target=_blank>https://www.lukew.com/ff/entry.asp?1756</a>
+        </ul>
+        <p>ただし、この方法には JS のライブラリが必須となる。
+        <p>なぜなら、WebKit は <code translate=no>&lt;link rel=stylesheet&gt;</code> が追加されると、それが JS によって追加されたものであれ、レンダリングをブロックしてしまうからである。
+        <p>Firefox や IE/Edge は、JS で追加されたものについては非同期に読み込むため、この問題は無い。
+        <p>Chrome は、現在の Stable では WebKit と同じだが、Canary では Firefox, IE/Edge の方法に移行している。
+      </section>
+      <section>
+        <h2 id="二段階のロードという制限"><a href="#二段階のロードという制限">二段階のロードという制限</a></h2>
+        <p>前述のパターンでは inline css でスタイルの当たっていない要素を隠し、非同期ロードした CSS でそれを出現させている。
+        <p>これは、コンポーネントと対する CSS が複数になり、その複数の CSS が非同期に順不同で取得された場合に、要素がランダムに出現することを意味する。
+        <p>最初の要素が表示され、読んでいる間に新しい要素の出現によりレイアウトが変わり、全部表示されるまで落ち着いて読めない。
+        <p>こうした Content-Shifting の問題は、広告が後から次々に表示されるページなどで多く発生し、<a href="https://www.youtube.com/watch?v=uPnEZd6wCtk" target=_blank>フラストレーションがたまった経験</a> は誰にでもあるだろう。
+        <iframe src="https://www.youtube.com/embed/uPnEZd6wCtk" width="560" height="315" layout="responsive" sandbox="allow-scripts allow-same-origin allow-presentation" allowfullscreen loading="lazy"></iframe>
+        <p>本来なら、最初に見える部分=&quot;Above the fold&quot; を最適化したいわけだが、それがどの要素で成り立つかは viewport に依存する。
+        <p>サイズが分かっていれば、コンテンツを埋める枠のサイズを全て最初に指定することもできるが、以下の方法を使えば、どのような viewport でも適切に表示できることができる。
+      </section>
+      <section>
+        <h2 id="http2-時代の最適化"><a href="#http2-時代の最適化">HTTP2 時代の最適化</a></h2>
+        <p>HTTP2 では以下のように書くことが� に置き換えた(ただしソースは <em>観賞用</em> なので、インデントは残す)。
+        <p>また、装飾に画像ではなく CSS の <code translate=no>content</code> を利用することで、ローカルフォントデータを利用し、画像転送を減らす工夫にも言及する。
+        <p>画像最適化シリーズ第 4 回目のエントリである。
+        <ol>
+          <li><a href="https://blog.jxck.io/entries/2016-03-24/optimize-image.html">画像最適化戦略 PNG/JPEG 編</a>
+          <li><a href="https://blog.jxck.io/entries/2016-03-25/picture.html">画像最適化戦略 Picture 編</a>
+          <li><a href="https://blog.jxck.io/entries/2016-03-26/webp.html">画像最適化戦略 WebP 編</a>
+          <li><a href="https://blog.jxck.io/entries/2016-03-27/svg-font-base-ui.html">&gt; 画像最適化戦略 SVG/Font 編</a>
+          <li><a href="https://blog.jxck.io/entries/2019-05-20/lazyloading.html">画像最適化戦略 Lazy Loading 編</a>
+        </ol>
+      </section>
+      <section>
+        <h2 id="ベクタ画像とラスタ画像"><a href="#ベクタ画像とラスタ画像">ベクタ画像とラスタ画像</a></h2>
+        <p>ここまでの画像最適化では、PNG/JPEG/WebP など <em>ラスタ形式</em> の画像について記述した。
+        <p>しかし、UI アイコンなどについては、SVG や Font といった <em>ベクタ形式</em> を用いる方が、良い場合がある。
+        <p>ラスタ画像はピクセルの色情報を持ち、それを並べて表示するのに対し、ベクタ形式はパスの情報を持ち、それを描画する。
+        <p>写真などはラスタ形式を利用するが、自作の画像やアイコンなどについてはベクタ形式にすることで、サイズを小さくできる場合が多い。
+        <p>またパス情報を元に描画するため、どんなに拡大してもラスタ形式のように画像が荒れることはない。
+        <p>以下は元サイズの 2 倍に拡大した PNG 画像(<em>左</em>)と、同じ大きさで表示した SVG 画像(<em>右</em>)を比較したスクリーンショットである。PNG は文字の周囲が荒れているのが分かるだろう。
+        <p>
+          <picture>
+            <source type=image/avif srcset=png-svg.avif?260421_002105>
+            <source type=image/webp srcset=png-svg.webp?260421_002105>
+            <img loading=lazy decoding=async src=png-svg.png?191119_151451 alt="2 倍に拡大した PNG と同じ大きさの SVG の比較" title="png-svg" width=1038 height=212>
+          </picture>
+        </p>
+        <p>このため、<a href="https://blog.jxck.io/entries/2016-03-25/picture.html">画像最適化戦略 Picture 編</a> で実施したようなデバイス解像度による複数画像の出し分けなども不要になる。
+        <p>本サイトでは、このメリットを活かし、UI コンポーネントは基本的にベクタフォーマットである SVG および Font を用いて構築することとした。
+        <p>なお、現時点でほとんどのブラウザが <a href="https://caniuse.com/#search=svg" target=_blank>SVG に対応</a> している。
+      </section>
+      <section>
+        <h2 id="svg"><a href="#svg">SVG</a></h2>
+        <p>本サイトのヘッダ部分に表示されているアイコンなどは、基本的に全て SVG を表示している。
+        <p>また、自分で作る説明用の図なども、基本的には SVG で作るようにしている。
+        <p>SVG を生成するツールは、イラストレーターなどがよく使われるようである。
+        <p>しかし、筆者はイラレを持っておらず、また長いことスライドやブログの画像は全て cacoo で作成してきた。
+        <p>cacoo は、作成した図を SVG 書き出すことが可能であるため、まずはこれを用いて自分のロゴを SVG で出した。
+        <p>ソースは以下である�es/2016-03-30/content-security-policy.html">CSP</a> 同様、まずは Report-Only を設定し、
+        <p>HPKP Report についても、<a href="https://report-uri.io" target=_blank>report-uri.io</a> を用いて収集することにした。
+        <p>導入に必要な設定や、注意点についてまとめる。
+        <p>なお、本サイトへの導入はあくまで <em>実験</em> である。運用や影響も踏まえると、一般サービスへの安易な導入は推奨しない。
+        <p>また、本来は HSTS と併用することが推奨されている。(必須ではない)
+        <p>そちらも追って対応する予定である。
+      </section>
+      <section>
+        <h2 id="public-key-pinning"><a href="#public-key-pinning">Public Key Pinning</a></h2>
+        <section>
+          <h3 id="概要"><a href="#概要">概要</a></h3>
+          <p>Public Key Pinning for HTTP(HPKP) とは、証明書の信頼性を向上させる仕組みである。
+          <ul>
+            <li><a href="https://tools.ietf.org/html/rfc7469" target=_blank>RFC 7469 - Public Key Pinning Extension for HTTP</a>
+          </ul>
+          <p>本サイトは HTTPS を提供しており、証明書は証明機関(CA)より有料のワイルドカード証明書を購入して設定している。(Let&apos;s Encrypt ではない)
+          <p>本ドメインの証明書の有効性は、この CA によって担保されており、この CA の信頼性は各デバイスにプリインストールされた CA の証明書(およびそこまでのチェイン)で担保されている。
+          <p>この仕組み(PKI) は、デバイスが CA を信用していることが土台となっているため、例えば CA が危殆化するなどのインシデントが発生すると、基盤そのものが揺らぐことを意味する。
+          <p>もし CA が攻撃され、偽の証明書が発行された場合、ユーザはその証明書が CA から発行された本物にしか見えないため、接続先が偽サイトだとしても信用してしまう。
+          <p>仕組み上 CA の危殆化はあってはならない訳だが、証明書の価値が高まりつつあり、一方で多くの認証局が運用されている今、一部の CA では実際に攻撃による偽の証明書発行が発生している。
+          <ul>
+            <li><a href="https://jp.globalsign.com/blog/2013/certificate_public_key_pinning.html" target=_blank>Pinning 年表</a> 参照
+            <li><a href="http://d.hatena.ne.jp/jovi0608/20140902/1409635279" target=_blank>1. 不正な SSL 証明書の脅威</a> 参照
+          </ul>
+          <p>そこで、このリスクを低減するために考案されたのが HPKP である。
+        </section>
+        <section>
+          <h3 id="public-key-pinning-for-http"><a href="#public-key-pinning-for-http">Public Key Pinning for HTTP</a></h3>
+          <p>本サイト <code translate=no>jxck.io</code> の証明書については、管理者である筆者が把握している。
+          <p>この証明書のハッシュを HTTP ヘッダに付与することで、ブラウザに保存させる。
+          <p>ユーザが HTTPS 接続を確立する際に、取得した証明書のハッシュと、このヘッダのハッシュを比較することで、サーバの提示した証明書が筆者の把握している証明書と同じであることを検査する。
+          <p>偽物が検出された際は、不正な証明書が発行されている可能性があるため、ブラウザはアクセスをブロックする。
+          <p>実際に HPKP で違反が発生した場合の挙動は以下で試すことができる。
+          <p><a href="https://pinningtest.appspot.com/" target=_blank>pinningtest.appspot.com</a>
+          <p>また、違反を発見した場合、ブラウザはその旨をレポートとして生成し、送信することで管理者に通知する。
+          <p>これによって、筆者は自分�:#79B8FF"> 0</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> &#x26;&#x26;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> clientHeight </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> rect.bottom)    </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 上端下端も表示されてないがその間が表示されている</span></span></code></pre>
+          <p>この三つの論理和が満たされれば、どこかが表示されている。
+          <p>もちろん、計算基準の親要素を変えれば、viewport 以外の要素でのスクロールによる出現にも対応できる。
+        </section>
+        <section>
+          <h3 id="onscroll-イベント"><a href="#onscroll-イベント">onscroll イベン�まり、このコードは最終的な <code translate=no>requestAnimationFrame</code> が取り得る選択肢を、非常に狭めてしまう結果となるのだ。
+        <p>本来ベンダプレフィックスは、先行実装であることを示すつもりで付けられていたが、こうした使われ方が広まった結果、本来の意図を果たすことができなかった。
+        <p>特に WebKit が先行し、他のブラウザはプレフィックス付き実装すらしていなかった機能については、webkit プレフィックスをつけて実装され、そのまま放置されているものも少なくない。
+        <p>そういったコンテンツを動作させられるよう、<a href="https://groups.google.com/forum/?_escaped_fragment_=topic/mozilla.dev.platform/969k-Iryiyo" target=_blank>Firefox</a> や <a href="https://msdn.microsoft.com/ja-jp/library/mt270097%28v=vs.85%29.aspx" target=_blank>Edge</a> が一部の webkit プレフィックスをサポートするという本末転倒な事態となっている。
+        <p>なお、Extensible Web 以降、低レベルで実装の難易度が高く、問題が起こったときの影響が大きいものについては、ベンダプレフィックスの代わりに Origin Trial が採用されている。これについては以下を参照のこと。
+        <p><a href="https://blog.jxck.io/entries/2016-09-29/vendor-prefix-to-origin-trials.html">Web 標準化のフィードバックサイクルを円滑にする Origin Trials について</a>
+      </section>
+      <section>
+        <h2 id="polyfill-を実装するタイミング"><a href="#polyfill-を実装するタイミング">Polyfill を実装するタイミング</a></h2>
+        <p>では、いつどの時点での仕様を元に Polyfill を実装するのが良いかというと、これは一概には言えない。
+        <p>仕様策定を追っている人であれば、仕様の成熟度合いやブラウザの実装状況などを踏まえた上で適切な時点を判断できるだろうが、そうでない場合は、その仕様の策定者や ML に提案を投げるのが一番安全だ。
+        <p>もしそこからレスポンスが無いようであれば、おそらく実装すべきタイミングにそもそも至っていない。
+        <p>参考になる指標として、ドキュメントでは以下が挙げられている。
+        <ul>
+          <li>既に実装しているブラウザが複数あるか?
+          <li>インタフェース仕様の変更が起こりそうな問題を解決済みで、コンセンサスが取れた仕様があるか
+          <li><a href="https://github.com/w3c/web-platform-tests" target=_blank>Test Suite</a> が存在するか
+          <li>メジャーなブラウザベンダから &quot;Intent To Implement&quot; がアナウンスされているか
+        </ul>
+      </section>
+      <section>
+        <h2 id="実装者向けガイドライン"><a href="#実装者向けガイドライン">実装者向けガイドライン</a></h2>
+        <p>一番重要なのは名前だ。特に global スコープやネイティブオブジェクトの prototype に、策定段階の名前を使った実装を行うことは非常にリスクが高い。
+        <p>ドキュメントでは、例えば仕様で <code translate=no>Foo</code> と定義されているものは、<code translate=no>FooPolyfill</code> や <code translate=no>FutureFoo</code> などに変えて実装することが推奨されている。
+        <p>また <code translate=no>$</code>, <code translate=no>root</code>, <code translate=no>web</code> といった一般的で短い名前を利用することも、非推奨とされている。
+        <p>そして、もしブラウザが実装を持っていたら、その実装に移譲するようにコードを書くべきである。またブラウザの実装が全てを提供していない場合は、不足分のみを補うようにする。
+        <p>例えば <code transponse を返す場合は、ネットワーク I/O をせずに画面をレンダリングできる。
+        <p>しかし、SW が <code translate=no>onfetch</code> をフックしていてもなお、実際にネットワークにリクエストを投げる場合は少なくない。
+        <p>この場合、もしページのコントローラとなっている SW が起動していない場合は、<code translate=no>onfetch</code> ハンドラを実行するために、SW の起動を待つ必要が出てくる。
+        <p>SW の起動には、もちろん実行環境によるところが大きいが、<a href="https://developers.google.com/web/updates/2017/02/navigation-preload" target=_blank>50~500ms</a> 程度の時間がかかるとされている。
+        <p>つまり、せっかく表示を最適化しても、SW を追加することでそれを台無しにしてしまうケースがあるということだ。
+        <p>これを解決するのが Navigation Preload である。
+      </section>
+      <section>
+        <h2 id="navigation-preload"><a href="#navigation-preload">Navigation Preload</a></h2>
+        <p>Navigation Preload を有効にすると、SW が起動してない状態で発生したリクエストを、SW をバイパスしてネットワーク側に送ることができる。
+        <p>つまり、実際の Fetch の実施と、SW の起動を並行して行うということだ。
+        <p>しかし、それだけでは、<code translate=no>onfetch</code> のハンドラ内でキャッシュ処理などを実行することができない。
+        <p>そこで、SW が起動した後に、並行して行った Fetch の結果に触ることができるため、後からキャッシュに詰める/ヘッダを追加するといったことが可能になる。
+        <p>ただし、基本的に問題になるのは、しばらくアクセスしてなかったページに遷移して、最初のページを表示する部分になる。
+        <p>ここで発生するリクエストは Navigation Request と呼ばれ、ブラウザが生成するものであり、ページ構築中/後に JS から発行される XHR などは含まれていない。
+      </section>
+      <section>
+        <h2 id="api"><a href="#api">API</a></h2>
+        <section>
+          <h3 id="navigationpreload.enable"><a href="#navigationpreload.enable">navigationPreload.enable()</a></h3>
+          <p><code translate=no>onfetch</code> に先立って有効化されている必要があるため、<code translate=no>onactivate</code> で有効にする。
+          <link rel=stylesheet property=stylesheet type=text/css href="https://www.jxck.io/assets/css/pre.css?260310_182656">
+          <pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0" data-code="js"><code translate="no"><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">self.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">addEventListener</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">'activate'</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">e</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">  if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">self.registration.navigationPreload) {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    console.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">log</span><sp2-06</time></dd></div>
+      <div><dt>updated_at</dt><dd><time class=updated_at datetime=2026-07-05>2026-07-05</time></dd></div>
+      <div>
+        <dt>tags</dt>
+        <dd>
+          <nav class=tags>
+            <ul>
+              <li><a href="/tags#font-display">font-display</a>
+              <li><a href="/tags#web%20font">web font</a>
+              <li><a href="/tags#performance">performance</a>
+              <li><a href="/tags#css">css</a>
+            </ul>
+          </nav>
+        </dd>
+      </div>
+      <div>
+        <dt>toc</dt>
+        <dd>
+          <button popovertarget="toc">open</button>
+          <nav id=toc popover=manual>
+            <h2>ToC</h2>
+            <button popovertarget="toc" popovertargetaction="hide">❌</button>
+            <ol>
+              <li><a href="#update">Update</a>
+              <li><a href="#intro">Intro</a>
+              <li><a href="#loading-web-font">Loading Web Font</a>
+              <li><a href="#ブラウザデフォルト挙動">ブラウザデフォルト挙動</a>
+              <li><a href="#foitfout">FOIT/FOUT</a>
+              <li><a href="#font-display">font-display</a>
+              <ol>
+                <li><a href="#auto">auto</a>
+                <li><a href="#block">block</a>
+                <li><a href="#fallback">fallback</a>
+                <li><a href="#swap">swap</a>
+                <li><a href="#optional">optional</a>
+              </ol>
+              <li><a href="#本サイトへの適用">本サイトへの適用</a>
+              <li><a href="#demo">DEMO</a>
+              <li><a href="#link">Link</a>
+            </ol>
+          </nav>
+        </dd>
+      </div>
+    </dl>
+
+    <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/article.css?260211_230947>
+    <article>
+      <h1><a href="">Font Display プロパティを用いた FOIT/FOUT 最適化</a></h1>
+      <section>
+        <h2 id="update"><a href="#update">Update</a></h2>
+        <ul>
+          <li>この検証から 2 年程のちに、First Paint/First Contentful Paint を重視するため、全ての display プロパティは swap に統一した。
+          <li>その他 Web Font に関連する検証は <a href="https://blog.jxck.io/tags/web%20font.html">web font</a> タグにまとまっている。
+        </ul>
+      </section>
+      <section>
+        <h2 id="intro"><a href="#intro">Intro</a></h2>
+        <p>Web Font 読み込み中の HTML 表示については、ブラウザデフォルトの挙動に依存していた。
+        <p>フォントファイルサイズが大きい場合は、FOIT/FOUT の問題が顕著になり、JS を用いた回避策が利用されることも多かった。
+        <p>これを解決するため、CSS に <code translate=no>font-display</code> プロパティが作成され、実装が進んでいる。
+        <p>各プロパティの違いと挙動、そして本サイトへの適用について解説する。
+      </section>
+      <section>
+        <h2 id="loading-web-font"><a href="#loading-web-font">Loading Web Font</a></h2>
+        <p>Web Font は、特に日本語のように文字数が多い場合、ファイルが大きくなる。
+        <p>フォント取得中に、読み込み済みの HTML をどう表示するかについてはいくつかの方法があり、それによってユーザの体験は変わる。
+        <p>これまで、フォント読み込み中の挙動は、ブラウザのデフォルト実装に依存していた。
+        <p>これをコンテンツオーサが制御するために定義されたのが、CSS の <code translate=no>font-display</code> プロパティである。
+      </section>
+      <section>
+        <h2 id="ブラウザデフォルト挙動"><a href="#ブラウザデフォルト挙動">ブラウザデフォルト挙動</a></h2>
+        <p>まず、ブラウザ内部での Web Font の扱いを確認する。
+        <p>基本的に、ブラウザは 3 つのチェックポイントを持つ。
+        <p><a href="https://drafts.csswg.org/css-fonts-</em> という 2 つのニーズを解説する。
+        <section>
+          <h3 id="機能の制限"><a href="#機能の制限">機能の制限</a></h3>
+          <p>パフォーマンスやセキュリティの観点から、実装はあるが、使用する上で制限を設けたい機能がいくつか存在する。
+          <p>例えば、同期 XHR や <code translate=no>document.write()</code> は、レンダリングを阻害するため、使用を避けるのが望ましい。
+          <p>しかし、ブラウザのデフォルト挙動が、一律でこうした機能を制限しては互換性を保つことができない(すでに動いているサイトが動かなくなる)。
+          <p>AMP は、最初から機能が制限されたサブセットの仕様を定義し、それを強制するアプローチをとった。
+          <p>同等のことを、HTTP や HTML などから明示的に設定し、機能を許可/制限する方法は長いこと模索されていた。
+        </section>
+        <section>
+          <h3 id="権限の移譲"><a href="#権限の移譲">権限の移譲</a></h3>
+          <p>geolocation, getUserMedia など、強力な API については、ユーザに対して許可を求めるようになっている。
+          <p>一方で、こうした許可を iframe に読み込んだクロスオリジンのコンテンツに対していかに付与するかという方法についても、長いこと議論されてきた。
+          <p>例えば、<a href="https://jxck.io" target=_blank>https://jxck.io</a> の中で <a href="https://payment.example.com" target=_blank>https://payment.example.com</a> を iframe で埋め込んでいたとする。
+          <p>iframe では強力な API が実行されるため、ユーザに許可を求める必要がある。
+          <ul>
+            <li><em>jxck.io の画面上</em> に <em>「example.com が xxx の許可を求めている」</em> とプロンプトが出ても、その意味がユーザに伝わるか。
+            <li>仮に権限が付与されたとして、別のページが同じように example.com を埋め込んでいた場合、その権限はどうすべきか。
+            <li>iframe が複数埋め込まれていた場合に、複数プロンプトを出すことの UX はどうか。
+            <li>ユーザが権限を削除したいと考えた時、jxck.io を見ていたのに、削除するのは example.com への権限だと、どのように気づかせるか。
+          </ul>
+          <p>こうした問題について、実際に検証した結果は以下に報告されている。
+          <ul>
+            <li><a href="https://docs.google.com/document/d/1x5QejvpyQ71LPWhMLsaM1lWCfSsBsSQ8Dap9kJ6uLv0" target=_blank>Permission Delegation Proposal</a>
+            <li><a href="https://docs.google.com/presentation/d/1suzMhtvMtA11jxPUdH1jL1oPh-82rTymCnslgR3ehEE" target=_blank>Understanding Permission Requests From Iframes</a>
+          </ul>
+          <p>そして、結論としては以下のようなモデルが採用されることとなった。
+          <ul>
+            <li>iframe 内では、強力な機能の権限を <a href="https://groups.google.com/a/chromium.org/forum/#!topic/blink-dev/mG6vL09JMOQ" target=_blank>デフォルトでオフにする</a>
+            <li>ユーザは基本的に URL バーに表示された <a href="https://jxck.io" target=_blank>https://jxck.io</a> を信頼の対象とする
+            <li>permission ui は、<code translate=no>「このサイトに権限を許可するか」</code> をユーザに問う
+            <li>権限を付与された <a href="https://jxck.io" target=_blank>https://jxck.io</a> は <a href="https://example.com" target=_blank>https://example.com</a> へ、その <em>権限を移譲</em> できる
+          </ul>
+          <p>例えば、Payment のために 3rd Party iframe を埋め込んだサイトがある場合、ユーザが信頼するかどうかを決めるのはあくまでその <em>サイト自体   <h2 id="motivation"><a href="#motivation">Motivation</a></h2>
+        <p>「Web について話す場」
+        <p>というか「Web そのものをテーマにした場」というのが、意外と少ないなとずっと思っていました。
+        <p>(もちろん、結果として Web について話しているカンファレンスや勉強会はたくさんありますが。)
+        <p>そして、スライドなどを用いて何かを「発表する」ニュアンスではなく、進化の早い Web で「<em>今何が起こっているか?</em>」と「<em>これからどうなっていくのか?</em>」という、答えの無いもの、でもみんなが気になり考えていること、今だからこそ考えないといけないことを真っ向から議論する場というのが、もっとあっても良いのではないかと考えていました。
+        <p>今回開催するカンファレンスは、この「<em>議論</em>」だけからなるものです。それ以外のことはしません。
+        <p>この趣旨に賛同してくださった、各分野のプロフェッショナルに協力頂き、「<em>次世代 Web カンファレンス</em>」として、開催させていただくことになりました。
+      </section>
+      <section>
+        <h2 id="やること"><a href="#やること">やること</a></h2>
+        <p>やることはシンプルです。
+        <blockquote>
+          <p>テーマ毎に、<em>今 Web がどうなっていて、これからどうなっていくのか</em> をひたすら議論するセッションのみのカンファレンス
+        </blockquote>
+      </section>
+      <section>
+        <h2 id="やらないこと"><a href="#やらないこと">やらないこと</a></h2>
+        <p>このカンファレンスでは、以下のことはやりません。
+        <ul>
+          <li>スポンサー募集
+          <li>T シャツ/ステッカー/チラシ作成
+          <li>公式サイト作成/ドメイン取得
+          <li>公式懇親会
+          <li>LT 大会/ドラ
+          <li>基調講演
+          <li>スタッフ公募
+          <li>メディア連携/対応
+          <li>何かの宣伝
+          <li>お金を扱うこと全て
+        </ul>
+      </section>
+      <section>
+        <h2 id="session"><a href="#session">Session</a></h2>
+        <ul>
+          <li>テーマ毎に 60~80 分のセッションを行う
+          <li>3 トラック並行で実施
+          <li>セッションオーナー(まとめ役) + 2~3 人の登壇者で実施
+          <li>スライドやデモ・台本・概要などを事前に一切用意しない
+          <li>プロジェクタは固定スライドを表示
+          <li>資料が無いので、資料公開はなし。代わりにセッション自体の録画を公開。
+          <li>配信はベストエフォートで実施。
+          <li>「<em>登壇者の発言は、所属する組織とは関係なく、個人の発言である</em>」を全体共通とする。
+        </ul>
+      </section>
+      <section>
+        <h2 id="登壇者にお願いしていること"><a href="#登壇者にお願いしていること">登壇者にお願いしていること</a></h2>
+        <p>全ての登壇者に以下をお願いしています。
+        <ul>
+          <li>「<em>登壇者の発言は、所属する組織・団体とは関係なく、個人の発言である</em>」を前提としてください
+          <li>何かを宣伝する目的で出ないでください
+          <li>(初心者など)聞き手のレベルを意識せず、話したいレベルで話してください
+          <li>録画を公開させてください(声だけも可)
+          <li>資料やデモなどの準備はいりません
+          <li>細かく打ち合わせしすぎると、当日話す事がなくなり失敗するので、打ち合わせしすぎないでください
+          <li>ひたすら日頃思っている事を議論してください
+          <li>登壇者�032F62;--shiki-dark:#9ECBFF">"origin-when-cross-origin"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">></span></span></code></pre>
+          <p>サーバ指定だと影響範囲が大きい場合に CMS のテンプレートに追加するといった適用が考えられる。
+          <p>なお、<code translate=no>never</code> / <code translate=no>default</code> / <code translate=no>always</code> といった古い仕様が存在したため、対応表を元に新しい値を指定することが望ましい。
+          <p>仕様: <a href="https://html.spec.whatwg.org/multipage/semantics.html#meta-referrer" target=_blank>https://html.spec.whatwg.org/multipage/semantics.html#meta-referrer</a>
+        </section>
+        <section>
+          <h3 id="http-header"><a href="#http-header">HTTP Header</a></h3>
+          <p>レスポンスの HTTP ヘッダで指定することにより、ページ全体に Policy を適用できる。
+          <pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0" data-code="http"><code translate="no"><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">Referrer-Policy</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> no-referrer</span></span></code></pre>
+          <p>コンテンツに手を入れられない場合や、漏れなく全てのレスポンスに適用したい場合などに利用できる。
+          <p>仕様: <a href="https://w3c.github.io/webappsec-referrer-policy/#referrer-policy-header-dfn" target=_blank>https://w3c.github.io/webappsec-referrer-policy/#referrer-policy-header-dfn</a>
+        </section>
+      </section>
+      <section>
+        <h2 id="demo"><a href="#demo">DEMO</a></h2>
+        <p>動作するデモを以下に用意した。
+        <ul>
+          <li><a href="https://labs.jxck.io/referrer-policy/" target=_blank>https://labs.jxck.io/referrer-policy/</a>
+        </ul>
+      </section>
+      <section>
+        <h2 id="本サイトへの適用"><a href="#本サイトへの適用">本サイトへの適用</a></h2>
+        <p>本サイトには漏れて困る URL はない。
+        <p>また、技術ブログという性質上、外部のリソースを参考としてリンクすることはよくあり、それらリンク先のサイトに対して、どのページからリンクされているのかを隠すつもりは無い。
+        <p>Cross Origin で URL 全体を送るのは <code translate=no>unsafe-url</code> か <code translate=no>no-referrer-when-downgrade</code> であり、その差は Downgrade の扱いになる。
+        <p>本サイトは HSTS 対応済みであるため、<code translate=no>no-referrer-when-downgrade</code> では、HTTP しか提供していないサイトに対しては Referrer が飛ばないことになる。
+        <p>しかし、近年の動向からも、リンクする先が HTTPS に対応している方が本サイトとしても望ましいため、<code translate=no>no-referrer-when-downgrade</code> を採用することにした。
+        <p>この Policy はブラウザのデフォルトとされているため、明示的な Referrer-Policy Header の追加は行わないこととする。
+      </section>
+    </article>
+  </main>
+  <hr>
+
+  <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/footer.css?250125_012543>
+  <footer>
+    <p class=copyright><small>Copyright &copy; 2016 <a href=https://jxck.io>Jxck</a>. All Rights Reserved.</small> See <small><a href=https://jxck.io/policies/site.html>Site Policy</a> and <a href=https://jxck.io/policies/privacy.html>Privacy Policy</a>.</small></p>
+    <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5a6d3cda77d54761ba2f5c3f56d17ceb"}'></script><!-- End Cloudflare Web Analytics -->
+  </footer>
+
+</body>
+</html>
+       <p>簡単に言えば、証明書が漏洩した場合、それを取得した攻撃者は自由に Origin を語れるということに対する懸念によるものだが、ユースケース自体は認めており、仕様のセキュリティモデルが改善すれば、この表明は見直されるだろうと考えられる。
+          <p>具体的には、サーバが利用する HTTPS 用の証明書をそのまま sxg の署名に使うといった、運用の変更の隙間に、漏洩の懸念が生まれるため、基本的には HTTPS とは別の証明書を用意させる方が安全だろうという議論になっている。
+          <p>結果、sxg には「既存の証明書を利用させない」ために、新しい拡張を定義し、その拡張が入ったものでなければ利用できないように仕様を変更した。ここで X.509 の拡張として導入されたのが CanSignHttpExchanges である。
+          <p>この拡張に対応した証明書を発行する CA は、現時点では DigiCert のみだ。
+          <ul>
+            <li><a href="https://www.digicert.com/account/ietf/http-signed-exchange.php" target=_blank>Adding CanSignHttpExchanges Extension :: DigiCert</a>
+          </ul>
+          <p>DigiCert の証明書はもちろん有料であるため、無料で試すには自己証明書しかない。
+          <p>Let&apos;s Encrypt や他の商用 CA がどの程度この拡張に対応するのかは未定だが、個人的には Let&apos;s Encrypt に期待したい。
+          <p>また、この拡張によって、既存の発行済証明書は sxg では使えないが、逆に CanSignHttpExchanges がある証明書がサイトの HTTPS 化のための証明書として使えないかと言うと、そうではないという理解だ。
+          <p>つまり Let&apos;s Encrypt で発行した証明書が拡張を含むと、利便性の観点から HTTPS / sxg 両方に使われると思うが、そのリスクは運用側ということになる。
+          <p>CanSignHttpExchanges がある証明書は、HTTPS のために使えないようなサーバの実装が普及するのか、単に啓蒙として併用の抑止を訴えるのか、などといった流れは、まだ把握できてないので、普及フェーズに入ったら注視したい。
+        </section>
+        <section>
+          <h3 id="access-log"><a href="#access-log">Access Log</a></h3>
+          <p>Physical URL と Logical URL が分離されたことにより、実際にオリジンサーバにアクセスする必要が無くなる。
+          <p>これは同時に、コンテンツのアクセスログがオリジンサーバで収集できなくなることを意味する。
+          <p>sxg を代理配信する CDN がログを提供するなら良いが、現状の仕様では配布する CDN を制限することは出来ないように思う。
+          <p>したがって、野良 CDN や単純なファイル共有などで表示された場合は完全に収集することは出来ないだろう。
+          <p>署名を検証する際に、cert_url や validity_url へのアクセスが発生するために、ここにパラメータを含むことで収集できそうな気もするが、オフライン対応やパフォーマンス改善のためにキャッシュの仕組みが入るだろうことを考えると難しそうだ。
+          <p>これは、従来の AMP でも発生していたことなので、同様にコンテンツ自体に Analytics を導入するか、自前で <code translate=no>&lt;img&gt;</code> や Beacon を用いた収集が行われるかもしれない。
+          <p>筆者は、<a href="https://discourse.wicg.io/t/proposal-html-ping-for-navigation/2839" target=_blank>Navigation 時に Reporting で Ping を行うような仕様</a> があれば Opt-Out も可能な状態でアクセスログ収集ができるのではと思っている。
+        </section>
+        <section>
+          <h3 id="val   <h2 id="update"><a href="#update">Update</a></h2>
+        <ul>
+          <li>
+            mozilla standard position に RFP を上げたところ「実装はしないが仕様については <em>non-harmful</em>」となりそうだ。
+            <ul>
+              <li><a href="https://github.com/mozilla/standards-positions/issues/131" target=_blank>RFP: Cache Digest Issue #131 mozilla/standards-positions</a>
+            </ul>
+          </li>
+        </ul>
+      </section>
+      <section>
+        <h2 id="http2-push"><a href="#http2-push">HTTP2 Push</a></h2>
+        <p>HTTP2 の仕様策定時に盛り込まれた新機能として、Server Push があった。
+        <p>これは、例えば RPC 的な用途で双方向性のある通信を可能にした。
+        <p>Web においては、リクエストが来る前にレスポンスを返しキャッシュに入れ込むことで、RTT を減らすという効果が期待されていた。
+        <p>ところが、コンテントネゴシエーションをせずに、一方的にキャッシュを送り込むこの仕組みは、ブラウザが既にキャッシュをしている場合にはむしろ無駄な通信になる。
+        <p>そこで、なんとかして「ブラウザがなるべくキャッシュしてなさそうなものを Push する」ために <a href="https://twitter.com/kazuho" target=_blank>@kazuho</a> さんが考案したのが、Cache Digest である。
+      </section>
+      <section>
+        <h2 id="cache-digest"><a href="#cache-digest">Cache Digest</a></h2>
+        <p>Cache Digest は以下のドラフトであり、現状 -05 である。
+        <p><a href="https://tools.ietf.org/html/draft-ietf-httpbis-cache-digest-05" target=_blank>draft-ietf-httpbis-cache-digest-05 - Cache Digests for HTTP/2</a>
+        <p>究極には、ブラウザが保存しているコンテンツのリストを送ってくれば、正確に Push が可能だが、その方法は問題しかない。
+        <p>現代の Web でそれをやるとサイズが大きすぎるし、Fingerprint などの問題も懸念される。
+        <p>そこで、Cuckoo Filter という Bloom Filter に似た確率的データ構造を用いるのがこの提案だ。
+        <p>「このコンテンツは絶対にキャッシュされてない」ことはわかるので、その場合は Push を行う。
+        <p>「このコンテンツはキャッシュされているかもしれないが、されてないかもしれない」こともわかるので、その場合は Push しない。
+        <p>これにより、もし後者で実際にはキャッシュがなかった場合は、ブラウザが普段通り Fetch すればよいため、「無駄な Push は無くせる」という効果が期待された。
+        <p>つまりこれは Push という Server to Client なプロトコルを、Client 起点のリクエストのセマンティクスに馴染ませるための橋渡しだったと言えるだろう。
+        <p>現実的には、「<em>これが無かったら対ブラウザの HTTP2 Push は正直使い物にならない</em>」というくらい重要なミッシングピースだったと筆者は考えており、使える日を心待ちにしていた。
+      </section>
+      <section>
+        <h2 id="cache-digest-status"><a href="#cache-digest-status">Cache Digest Status</a></h2>
+        <p>Cache Digest は、どちらかというと実装待ちのフェーズだった。
+        <p>直近の IETF 103 の minutes でも、「実装さえあれば WGLC にできる、無いんだけど」というログのみが残っている。
+        <p><a href="https://github.com/httpwg/wg-materials/blob/gh-pages/ietf103/minutes.md#cache-digests-for-http2" target=_blank>HTTP Working Group Minutes - IETF103 Bangkok</a>
+        <p>あるブラウザの開発者から「実装が難しすぎる」という話をちょっと聞いたことがあったが、やはり内部のキャッシュを総ざらいしてハッシュを付与するという実装は��ントを開催した。
+        <p>その内容やモチベーションについては、以下で話している。
+        <p><a href="https://mozaic.fm/episodes/48/monthly-web-201901.html" target=_blank>ep48 Monthly Web 201901 | mozaic.fm</a>
+        <p>このイベントの概要と目的について記録する。
+      </section>
+      <section>
+        <h2 id="概要"><a href="#概要">概要</a></h2>
+        <p>Web に限らず、初学者を対象とした書籍, イベント, 動画, 研修など、最初のステップを踏むためのコンテンツは幸いなことに充実してきている。
+        <p>一方、そうしたコンテンツを修め、基礎的な部分をある程度理解した人が、次のステップに進むためのコンテンツは途端に減り、どうすればより成長できるのかで悩む時期があるように感じている(筆者がそうだった)。
+        <p>自分でなんとかするしか無いといえばそうだが、そうした迷える中級者に対しても、もう少しできることがあるのではないかとずっと考えていた。
+        <p>構想自体は 2 年くらい前からあったが、なかなか条件が揃わず出来ずにいた。今回たまたま色々な条件が揃ったため、開催に至ったのが mozaic-bootcamp である。
+        <p>mozaic-bootcamp は Web の技術について、初心者向けのコンテンツなどで基礎をある程度習得し経験も有るが、今ひとつ次のステップに進むためにどうすれば良いのかで悩んでいる迷える中級者が、次のステップへの足がかりを見つけるためのイベントである。
+        <p>おおよその詳細は参加者の <a href="https://twitter.com/isyumi_net" target=_blank>@isyumi_net</a> さんが記してくれた。
+        <p><a href="https://blog.isyumi.net/entry/2019/05/03/134854" target=_blank>mozaic bootcamp に行ってきました - isyumi_net ブログ</a>
+        <p>そこで、今回は実施の形式や方法などについて記録しておくことにする。
+      </section>
+      <section>
+        <h2 id="扱う内容"><a href="#扱う内容">扱う内容</a></h2>
+        <p>この bootcamp では、フレームワークやツール、特定のサービスの話はしない。
+        <p>また、最先端の API を列挙し紹介するといったこともしない。
+        <p>扱うのは基本的なものばかりである一方、それらを「<em>より高い解像度で理解する</em>」ことを目的としている。
+        <p>全く新しく聞く話でなかったとしても、自分が「知っている技術の知らなかった側面」について知ることは、その仕様をさらに深く理解する入り口として非常に重要だ。
+        <p>例えば、参加者に Cookie について知らない人はいないだろうが、Cookie に関連して知っている範囲にはばらつきがあるだろう。
+        <p>正確な仕様、現実の実装、実際の使われ方を把握すると、Cookie を正しく扱えるだけでなく、関連して起こっている議論(3rd Party Cookie と ITP, HTTPS, Feature Policy, SameSite, State Tokens etc)についても理解するベースができる。
+        <p>機能が正確に把握できると、その裏で考慮されている非機能要件(performance, security, a11y)も理解でき、正しく使えなかった場合の弊害も見えてくる。
+        <p>結果、その技術を正しく使うことに加え、現状ある問題を把握し、出てきた仕様の意図を正確に読み取り、新しい仕様の議論に参加するといったことへの基礎になる。
+        <p>Web 開発のトレンドは移り変わりが激しく、コミュニティでも四半期ごとに別の話をしているような現状だ。
+        <p>そうした刹那的な知識そのものを扱うのではなく、その流れそのものについていくための力をつけること�k:#E1E4E8">&#x3C;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">img</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> src</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"example.jpg"</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> postpone</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">></span></span></code></pre>
+        <p>Chrome がこの仕様の着手として Intent to Implement をアナウンスしたのは 2013 年だったため、かなり昔から話はあったということがわかるだろう。そしてこの時点でも、「まだ実装できるほど仕様が安定していない」というコメントが付いている。
+        <p>まだ、postpone 属性を消すかどうかという時期だったようだ。
+        <ul>
+          <li><a href="https://groups.google.com/a/chromium.org/forum/#!msg/blink-dev/7ZBt9rQqjtM/3VdCW0c3bL0J" target=_blank>Intent to Implement: lazyload attribute</a>
+        </ul>
+        <p>このころ、気の早いライブラリは、Boolean の <code translate=no>lazyload</code> 属性を実装していたため、この仕様を何かしらで見たことがある人も多いかと思うが、結論から言うと最新の仕様は変更されたため注意が必要だ。
+      </section>
+      <section>
+        <h2 id="loadinglazy"><a href="#loadinglazy">loading=lazy</a></h2>
+        <p><a href="https://github.com/whatwg/html/pull/3752#issuecomment-472181420" target=_blank>色々あり</a> 、lazyload 属性は <a href="https://github.com/whatwg/html/pull/3752#issuecomment-478200976" target=_blank>loading 属性</a> に変わり、今の最新の仕様は以下にある。
+        <ul>
+          <li><a href="https://docs.google.com/document/d/1e8ZbVyUwgIkQMvJma3kKUDg8UUkLRRdANStqKuOIvHg/edit#" target=_blank>Blink LazyLoad Design Doc (public)</a>
+          <li><a href="https://github.com/scott-little/lazyload" target=_blank>scott-little/lazyload</a>
+        </ul>
+        <p>現時点では以下の値が定義されている。
+        <dl>
+          <div>
+            <dt>lazy
+            <dd>遅延ロード可能であることを示す
+          </div>
+          <div>
+            <dt>eager
+            <dd>遅延ロード可能ではないことを示す
+          </div>
+          <div>
+            <dt>auto
+            <dd>デフォルト、ブラウザに判断を委ねる
+          </div>
+        </dl>
+        <p>省略時は auto とみなされる。
+        <p>この仕様について注意したいのは、ブラウザの裁量が大きいことだ。
+        <p>例えば lazy 属性はあくまでも遅延ロードを許容する/可能であることをブラウザに伝えるものであり、仕様上はブラウザに挙動を強制するものではない。
+        <p>極端に言えば、ネットワークや表示の状況などをふまえてそれらの指定を上書きする余地も残っている。
+        <p>またデフォルトが auto であることも重要だ。
+        <p>基本的には全ての画像はペイロードが大きいため、必要になったタイミングで取得されるのが望ましいと考えれば、<code translate=no>&lt;img&gt;</code> はデフォルトで lazy であるのが理想だ。
+        <p>ブラウザもそのような実装に向けて実験を繰り返していたが、壊れる既存コンテンツの存在もあり一筋縄ではいかない状況があるようだ。
+        <p>もしここでデフォルトを eager にしてしまうと、実装の改善によって挙動を変える余地が無くなってしまう。
+        <p>将来的にブラウザ側に知見が蓄積されれば、既存のコンテンツであっても、その構成などを解析し、壊れるものは eager、可能なものは lazy に読むといった取り分けができる可能性も有る。
+        <p>そこで、そのようなブラウザの裁量を残すた:#F97583"> new</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> MediaStream</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">([videoTrackWriter.track]);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">videoElem.srcObject </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> mediaStream;</span></span></code></pre>
+          <p>最終的に MediaStreamTrack と繋がることで、WebTransport 以外の用途にも応用できるため、WebRTC や MSE などの既存の API を用いたアプリで手が届かなかったところの改善や、Web Music や Web VJ といった Codec 要件のシビアなメディアアート系にも応用が効くだろう。
+          <p>コーデックやコンテナの対応が Feature Detection できれば、実装がない場合だけ WASM にフォールバックするといった作りにすれば、ある程度の範囲をカバーしつつ WebCodecs の実装がある場合だけパフォーマンスメリットが得られる状況を作れそうだ。
+          <p>また、サンプルには Video の Simulcast Encoding (レイヤのパラメータ指定)が含まれているため、現状微妙な API になっている WebRTC の Simulcast 周りの改善なども期待できそうだ。
+        </section>
+      </section>
+      <section>
+        <h2 id="考察"><a href="#考察">考察</a></h2>
+        <section>
+          <h3 id="webrtc-の次のフェーズとしての-webtransport"><a href="#webrtc-の次のフェーズとしての-webtransport">WebRTC の次のフェーズとしての WebTransport</a></h3>
+          <p>ちょうど先日、2011 年から WebRTC に関する作業を続けてきた Working Group である <a href="https://mailarchive.ietf.org/arch/msg/rtcweb/4cj95edGFtfjZkUjozTybOJiMcA" target=_blank>RTCWEB が Close するアナウンス</a> が舞い込んだ。
+          <p>仕様を提案している 3 人は、いずれもこの RTCWEB で WebRTC や ORTC の仕様策定に関わってきた人達だ。
+          <p>WebRTC の作業が終わったわけでは無いが、おそらく彼らは今後 WebTransport の方に注力していくことになるのだろう。
+          <p>なかでも中心である Peter Thatcher は Googler で、彼の Explainer には Game を Cloud Gaming と書いている部分も多い。
+          <p>時期的にも「Stadia を WebRTC/QUIC ベースでやるのが大変だったんだろうな」が、6 月にあった <a href="https://www.w3.org/2018/12/games-workshop/report.html#webtransport" target=_blank>Web Games Workshop</a> での <a href="https://vimeo.com/350908362" target=_blank>Peter のトーク</a> を見た最初の感想だった。
+          <p>確かに WebRTC は Web に UDP の API を初めてもたらしたが、その前提が P2P でのビデオチャットに寄りすぎており、ブラウザが持つコーデックで音声/映像が送れることを重視している。
+          <p>DTLS - SRTP というツギハギな仕組みも、もう少しスッキリすればなと個人的にも思う。
+          <p>DataChannel で任意のバイナリをやりとりできるとしても、前提として Client-Server で提供したいという要求がある以上、インピーダンスミスマッチが生まれるのは想像に難くない。
+          <p>WebRTC の Peer をサーバに実装し Global IP を振れば、Client-Server のようにデプロイすることも可能だが、やりたいことに対してやるべきことが複雑すぎる結果となる。
+          <p>かといって、直接 RawSocket を触りたいという TCP/UDP Socket API を入れたとしても、その上に必要なスタックは自前で実装することになる。せっかくアクティブにメンテされる枯れた実装がブラウザ内部にあるのに、必要なプロトコルとコーデックを WASM でビルドすればいいとかれており、<a href="https://wicg.github.io/import-maps/" target=_blank>import maps</a> で解決できるようにすれば、ブラウザでも動くかもしれない。しかし fetch が多くなりすぎる。
+          <p>すると、ブラウザ内部の IPC 負荷が大きくなり、例え http2 で多重化されると言えども、無視できないオーバーヘッドとなる。
+          <p>実際に 2017 年に行われた Chrome チームの調査結果では、<a href="https://docs.google.com/document/d/1ds9EEkcDGnt-iR8SAN-_7nsOfw7gsMfhZjzZ_QAIyjM/edit" target=_blank>100 以上もしくは依存のネストが 5 以上の場合は WebPack の利用を推奨</a>と報告されていた。
+          <p>これは WebPackaging ではなくツールの WebPack であり、すでに広く普及しているため、多くの開発者にとってはそのままでいいという話にはなる。
+          <p>しかし、現在の Web における JS の依存は、この制限を超えることがしばしばあるため、せっかく仕様も実装も手に入った ES Modules へ移行する妨げになっていた。
+          <p>結果、<code translate=no>import</code> は単に WebPack に向けたアノテーションとしてしか使われてないという非常に残念な現状があり、今も開発者は全体を bundle.js に固めて配布している。(かつ、問題が解決しているため、それで良いと思っている)
+          <p>ここでもし、例えば npm モジュール単位で依存を .wbn にまとめ、1 回の fetch で依存をまるごと取得し、かつ展開した全てのファイルを個別に fetch したかのように保存できたらどうだろうか。
+          <p>普通に <code translate=no>import</code> を用いたコードを書けるし、別々にキャッシュされればページを跨いだ再利用や、更新による再デプロイも変わってくるだろう。
+          <p>JS のように依存がなくても、単にまとめられることは、CSS Sprite(画像のまとめ), Web Font(weight など), Icon(favicon.ico と apple-touch-icon etc)などにも適用できるのでは無いかと筆者は考えている。
+          <p>今は、そうした議論よりも先に、当初の目標である AMP のようなケースにフォーカスしていると思うが、ゆくゆくはそういうことに応用できるように、<a href="https://github.com/WICG/webpackage/issues/526" target=_blank>feedback</a> を続けたい。
+        </section>
+        <section>
+          <h3 id="コンテンツの代理配布"><a href="#コンテンツの代理配布">コンテンツの代理配布</a></h3>
+          <p>WebBundle と SXG があり、ブラウザが対応すれば、究極的にはコンテンツがどこから来るかは本質的に関係なくなる。
+          <p>もちろん、どこかにドメインを解決した結果の IP で繋がる Origin はあり、そこが一次配信元にはなるが、そこを離れたらコピーでも良い。
+          <p>この変化が一番利用しやすいのは、トラフィックの制御だ。
+          <p>AMP Cache から取得したファイルが元の Origin で展開されるというユースケースは、別 AMP Cache である必要はなく、どのサーバ、もっといえばサーバでなくても良い。
+          <p>これが利用できる場面は多々ある。例えば先月日本を襲った台風のような災害時は、普段アクセスの少ない公共系サイトにトラフィックが殺到し、ダウンしている場面を目にした人も多いだろう。
+          <p>筆者の周りには、有志でミラーを立てている人もいたが、こうしたミラーには常に改ざんの危険性がつきまとう。
+          <p>OS などの場合は本家が Hash を掲載し、取得した人が手元で確認する習慣もあるが、一般の Web コンテンツでそれを求めるのは難しい。
+          <p>もし�ようになり、責任の所在はその時たまたまトラッキングの実装に使われていた 3rd Party Cookie に向かうことになった。
+        <section>
+          <h3 id="tracking-prevention"><a href="#tracking-prevention">Tracking Prevention</a></h3>
+          <p>Cookie の挙動を制限すると言っても、どの Cookie がどういったユースケースを担っているかなど、サービス提供者にしかわからない。
+          <p>しかし、1stPC は大抵問題ないが、3rdPC は何らかの「意図しない何か」をしているという前提から、3rdPC をブロックするという方法は、かなり前から知られていた。
+          <p>特に Firefox や Opera はそうした設定を持ち、有効にしている人も少なくないとされ、Privacy 意識の高いユーザはそうしたブラウザを好んで使うという雰囲気があったように筆者は思う。
+          <p>これがあくまでもユーザの Opt-In なのは、サイトが崩れた場合などのために、オフにできないと困るという性質が少なからずあったためだろう。
+          <p>ところが Opt-In のままでは大半のユーザは無効のままなので、本来は「できるだけサイトを壊さないように、デフォルトで有効にすべき」という話になる。
+          <p>そこで、「その Cookie が何のユースケースで使われているかわからないなら、機械学習で推測して、トラッキングに使われていそうなやつだけブロックすれば、より正確にユーザを守ることができるのでは」という発想で実装されたのが Safari の <a href="https://webkit.org/blog/7675/intelligent-tracking-prevention/" target=_blank>ITP(Intelligent Tracking Prevention)</a> だ。
+          <p>実際にどういった機械学習が行われているかはブラックボックスであり、そのために Single Sign-On が壊れたりといったこともあるが、ある意味「ユースケースをターゲットにしてブロックする」仕様であると言える。
+          <p>これに追従するようにして、Firefox は <a href="https://support.mozilla.org/ja/kb/enhanced-tracking-protection-firefox-desktop" target=_blank>Enhanced Tracking Prevention</a> を、new Edge は、<a href="https://blogs.windows.com/msedgedev/2019/06/27/tracking-prevention-microsoft-edge-preview/" target=_blank>Tracking Prevention</a> がデフォルトで有効になっており、それぞれやり方は多少違うかもしれないが、3rdPC がブロックされている。ITP のような機械学習というよりは、ブロックリストなどを中心とした実装になっているようだ。
+          <p>Chrome は 2 年後までに 3rdPC を無くしていくことをアナウンスしており、現状ではまず SameSite=Lax をデフォルトにすることで、opt-in されたサービス以外は自動で 3rdPC が飛ぶことを制限している。
+          <p>いずれにせよ、3rdPC から脱していくことは、ほぼすべてのブラウザで合意が取れており、こうした方法を使うと、結局 3rdPC 自体が、それがどういう使われ方をしているかに関わらずブロックされる。
+          <p>多少壊れるサイトがあれば、それは 3rdPC 以外の方法で修正するなどを行ったとして、トラッキングについてはだいたい防ぐことができるかもしれない。
+          <p>ただ、3rdPC をブロックしただけで本当に問題は解決したと言えるのだろうか?
+        </section>
+      </section>
+      <section>
+        <h2 id="3rdpc-block-という対症療法"><a href="#3rdpc-block-という対症療法">3rdPC Block という対症療法</a></h2>
+        <p>特に広告のためのトラッキングというユースケースは、それが実現できることが重要であり、<em>3rdPC で実装されている必要があるわけではない</em>しか無いが、それは時間がかかる。
+        <p>しかし、Web は URL にアクセスするだけで、全てのユーザがこの攻撃に晒される危険性があるため、なんとかしないといけない。
+        <p>そこで、ブラウザベンダは対症療法として、攻撃者が推測に必要とする「高解像度で時間を測れる API」である <code translate=no>performance.now()</code> の精度を下げ、「工夫次第で同じく高解像度で時間が測定可能」な <code translate=no>SharedArrayBuffer</code> を無効にすることにした。
+        <p>これは、互換性を壊しているわけだが、ユーザの安全を守るためにはしかたない。とはいえそのままにしておくこともできない。
+        <p>そこで、根本的な解決として理想的には「違う Origin のデータを同じメモリ内に読み込まない」状態にするための対応を始めた。
+        <p>これが Site Isolation などと呼ばれているものだ。
+      </section>
+      <section>
+        <h2 id="site-isolation"><a href="#site-isolation">Site Isolation</a></h2>
+        <p>Site Isolation は、メモリの分離のためにプロセスアーキテクチャをいじる必要があり、ブラウザにとっては大工事だ。
+        <p>ブラウザによってやり方が違うが、Chrome の場合についてみておく。
+        <p>Chrome はそもそもマルチプロセスなアーキテクチャになっており、具体的には 1 tab が 1 process (renderer process) で分離されていた。
+        <p>プロセスが違えばメモリ空間が違うため、別のタブの内容を読み出すことは Spectre のようなサイドチャネルアタックではできない。
+        <p>しかし、<code translate=no>&lt;iframe&gt;</code> を同じタブの中に展開する場合、読み込んでる Origin が違っても同じ Process 内で展開されるため、サイドチャネル攻撃が可能だった。
+        <p>そこで、<code translate=no>&lt;iframe&gt;</code> などもきちんとプロセスを分離するというのが Chrome における Site Isolation となる。
+        <p>Chrome はこれをマージするまでに 6 年近くかかったらしい。
+        <ul>
+          <li><a href="https://security.googleblog.com/2018/07/mitigating-spectre-with-site-isolation.html" target=_blank>Google Online Security Blog: Mitigating Spectre with Site Isolation in Chrome</a>
+        </ul>
+        <p>これは 6 年前から Spectre が裏で共有されていたという意味ではなく、別の理由で必要な作業として行われていた。
+        <p>特に V8 などにバグがあった場合に、そこから Renderer Process が掌握されても、その影響範囲を限定できるように実施されていた。それが Spectre 対策でも有効なことがわかったので、スピードアップしてマージしたという流れらしい。
+        <p>これにより Spectre の発生をかなり抑えることができる。
+        <p>同じことは Firefox なども取り組んでいるが、そもそも先発のブラウザは、シングルプロセスな作りから始まったものが多く、対応が簡単とは限らないため、Site Isolation をブラウザそのものがネイティブに対応し、全てのリソースを分離するのは難しい場合もある。
+        <p>そこで、リソースごとに Opt-In で Site Isolation に対応するためのいくつかの仕様が提案されている。
+      </section>
+      <section>
+        <h2 id="corb"><a href="#corb">CORB</a></h2>
+        <p><code translate=no>&lt;iframe&gt;</code> 以外にも、Cross Origin なリソースを同じプロセスに展開する方法が知られている。
+        <p>例えば、ユーザが Cookie を持っているときにのみ取得できる JSON や HTML があったとする。
+        <p>これらを <code translate=no>&lt;script&gt;</code> や <code tran.png?200901_002432 alt="https://localhost.jxck.io:3000" title="certificate detail view on https://localhost.jxck.io:3000 demo" width=1600 height=1407>
+            </picture>
+          </p>
+          <p>パブリックな DNS に登録しているため、マシンが変わっても hosts を書き換える必要はない。鍵と証明書をコピーすればどのマシンでも同じ環境が再現でき、ローカルの証明書ストアをいじる必要もない。
+          <p>本番と違ってこの秘密鍵と証明書はカジュアルに取り回す前提として用意するため、柔軟性があがり、例えば LocalProxy や WireShark などに鍵をそのまま指定できる。<a href="https://blog.jxck.io/entries/2020-06-09/quic-transport.html">前回のブログ</a> で使った QuicTransport サーバのようなものでも、証明書検証無視オプションを使わずにサーバが立てられたりもする。
+          <p>管理もある程度気をつければ良く、仮に証明書が漏洩したところで、ドメインはループバック固定で、なにかがあっても再発行すればよく、最悪 3 ヶ月で revoke されるので、リスクも少ない。
+          <p>ドメインさえ持っていれば誰にでもでき、ドメインはタダで手に入るものもあるので、この環境を作るコストはそこまで高くない。
+          <p>筆者は、手元でちょっとした挙動を確認したりするときは常に使っている。
+        </section>
+        <section>
+          <h3 id="管理された証明書ストア"><a href="#管理された証明書ストア">管理された証明書ストア</a></h3>
+          <p>一方大きめの企業などでは、組織で管理する CA を持ち、社員に配る PC のキッティング時に、社内 CA の証明書を証明書ストアに入れて配布している場合があるだろう。その場合は組織内でイントラ向けのドメインを管理し、組織の CA で証明書を発行するといった運用になっているはずだ。こうした管理体制と運用がしっかりしており、すでに健全に回っているのであれば、その運用に従えば同じことができる。
+          <p>例えば、example.com という会社ならば、社員やプロジェクトに対して <code translate=no>dev.intra.example.com</code> のようなドメインを付与するか、この目的のために <code translate=no>localhost.intra.example.com</code> といったドメインを付与する。
+          <p>鍵は社員が作り、社内 CA で証明書を発行し、ドメインの A レコードは、組織の DNS でループバックにする。
+          <p>社員は、付与された証明書を使ってローカルサーバを起動し、<code translate=no>https://{localhost|dev}.intra.example.com:3000</code> などにアクセスすれば、それを localhost の代わりに使うことができる。同じ社員同士なら、同じ環境がすぐ再現できるため環境構築の負荷も低い。
+          <p>注意点として、イントラでは任意のドメインを社内 DNS に載せ、証明書を出すこともできてしまうだろう。しかし、この用途で所有もしてない適当なドメインを使うべきではない(MUST)。今は取られてないドメインも将来誰かが所有する可能性があり、今はない TLD も将来登録されるかもしれない(.dev で懲りた人も多いだろう)。使うなら <code translate=no>.test</code> などが自由に使える、詳細は以下を参照してほしい。
+          <p><a href="https://blog.jxck.io/entries/2017-09-27/example-local-test-domains.html">予約済みドメイン (.example, .localhost, .test) について | blog.jxck.io</a>
+          <p>できれば、自社で取得しているドメインのサブドメインなどを使うのが良いだろう。
+          <p>あと、こうした社内での運用は、申請の負荷や許可される would have been enough.
+          <p>&mdash; <cite><a href="https://bugs.chromium.org/p/chromium/issues/detail?id=425511" target=_blank>425511 - Avoid loading srcset resources that are marginally larger/smaller than DPR - chromium</a></cite>
+        </blockquote>
+        <p>もともとのモチベーションは、ズームで DPR が 1 -&gt; 1.1 のようにずれることに起因するらしい。これも考察した理由と根底では同じと言えるだろう。
+        <p>(ズームで DPR がちゃんと変わってることは知らなかった)
+      </section>
+      <section>
+        <h2 id="outro"><a href="#outro">Outro</a></h2>
+        <p>こうした挙動の差を見ると、それを踏まえた上でどのブラウザでも同じ画像が選ばれるように強制するといった発想を持つ開発者が必ずいるだろう。
+        <p>例えば media query を用いて viewport でスイッチする、Client Hints で viewport や DPR を送らせてサーバ側で出し分ける、などをすれば、条件に応じて意図した画像を強制する実装は可能だ。
+        <p>しかし、そうした強制は、今回解説した「実装が選択する余地」をクライアントから完全に奪い取っていることに注意したい。
+        <p>そもそも、今回のデモでは srcset をわかりやすく変えているが、基本的には全く同じ画像を違うサイズで提供するための API だ。
+        <p>Media Query は、例えば PC では引きの写真だが、モバイルではアップにする、といった画像そのものを切り替えるために使われる API であり、用途が違う。
+        <p>DPR 1 用の画像をそのまま 3 で表示するとさすがに気になることもあるかもしれないが、基本的には数種のサイズを srcset で提供できていれば、あとの選択はブラウザに任せれば十分だし、そうであるべきだ。
+        <p>そもそも、数 px 程度のズレはよほど注意して見ないと気づくことすらないだろうし、気になるなら、ある程度のサイズバリエーションを提供しておけば問題ない。
+        <p>今回は、Chrome だけ大きく挙動が違ったのでそこだけ調査したが、他のブラウザにも Data Saver mode のような実装や、その他の最適がおそらく入っているだろう。
+        <p>そして、今入っていなくても、今後入ってくることも十分に考えられる。
+        <p>クライアントの置かれている状態は基本的にはクライアントにしかわからない、最終的にユーザに最適化を提供する上で最も適しているのはクライアントで、サーバはそこに対して十分な選択肢を与えるのが責務と言える。
+        <p>srcset についても、十分なバリエーションを提供しつつ、後の選択はクライアントに任せる、というのが正しいスタンスと言えるだろう。
+      </section>
+      <section>
+        <h2 id="demo"><a href="#demo">DEMO</a></h2>
+        <p>動作するデモを以下に用意した。
+        <ul>
+          <li><a href="https://labs.jxck.io/image/srcset/" target=_blank>https://labs.jxck.io/image/srcset/</a>
+        </ul>
+      </section>
+      <section>
+        <h2 id="resources"><a href="#resources">Resources</a></h2>
+        <ul>
+          <li>
+            Spec
+            <ul>
+              <li><a href="https://html.spec.whatwg.org/multipage/images.html#selecting-an-image-source" target=_blank>https://html.spec.whatwg.org/multipage/images.html#selecting-an-image-source</a>
+            </ul>
+          </li>
+          <li>Explainer
+          <li>Requirements Doc
+          <li>Mozilla Standard Position
+          <li>WebKit Position
+          <li>TAG Design Review
+          <li>Intents
+          <li>Chrome Platform Status
+          <li>DEMO
+          <li>Blog
+          <li>Presentation
+          <li>
+            Issues
+         となり、Intents が見つからなかった場合は、仕様のリポジトリなどを探すことになる。
+          <p>中身を順に解説していく。
+        </section>
+      </section>
+      <section>
+        <h2 id="explainer"><a href="#explainer">Explainer</a></h2>
+        <p>新しい仕様が提案されるとき、まず最初に「こんな機能が欲しい」という概要とモチベーションを説明する <em>Explainer</em> が作られる。
+        <p>特に置かれる場所もフォーマットも決まってないため、Google Docs, GitHub, Issue, ML, <a href="https://discourse.wicg.io/" target=_blank>Discourse</a> の投稿などだったりすることもある。
+        <p>いきなり仕様や実装を読むよりも、その仕様の概要を把握するという意味では、まずこの Explainer を探して読み、概要を把握するのが良いだろう。
+        <p>WebCodecs の場合は以下だ。
+        <ul>
+          <li>Explainer: <a href="https://github.com/WICG/web-codecs/blob/master/explainer.md" target=_blank>https://github.com/WICG/web-codecs/blob/master/explainer.md</a>
+        </ul>
+      </section>
+      <section>
+        <h2 id="design-docs"><a href="#design-docs">Design Docs</a></h2>
+        <p>Chrome の場合、実装に着手する前に、どういう方法で実装を入れる予定なのかを Design Docs という形でまとめることが多い。
+        <p>これがレビューされてから実装に着手することになるので、作られる場合は Intent to Prototype の時点では用意されているだろう。
+        <p>ただ、この内容は実際に実装を行う上での話、つまり C++ での設計の話が中心なので、よほど細かい点を調べる場合以外、あまり見る必要は無い。
+        <p>また、Google 内部でしか見られないように非公開になっている Docs が多々あり、その場合は権限をリクエストしても付与されることはほとんどない。
+      </section>
+      <section>
+        <h2 id="tag-review"><a href="#tag-review">Tag Review</a></h2>
+        <p>W3C の Tag (Technical Architecture Group) というグループのレビューを指す。
+        <p>要するに、Web 標準のエキスパートたちによるレビュープロセスで、これを通すのが基本だ。
+        <ul>
+          <li><a href="https://github.com/w3ctag/design-reviews/issues/433" target=_blank>https://github.com/w3ctag/design-reviews/issues/433</a>
+        </ul>
+        <p>GitHub の Issue で行われており、セキュリティや互換性など、様々な側面からレビューがされるため、API にどういう懸念があり、どう解決したのかなどがわかる。
+      </section>
+      <section>
+        <h2 id="positions"><a href="#positions">Positions</a></h2>
+        <p>最近は新しい API の提案が Chrome から出ることが多いが、標準化と普及のためには、他のブラウザや開発者がどう考えているかという Position も重要であり、Intents にも書かれることが増えた。
+        <p>従来は、どこかのミーティングや ML でのログなどのリンクが貼られていたが、最近は情報ソースとして Standard Position が使われることが多い。
+        <section>
+          <h3 id="mozilla-standard-position"><a href="#mozilla-standard-position">Mozilla Standard Position</a></h3>
+          <p>Mozilla の Position についてまとまったダッシュボードがある。
+          <ul>
+            <li><a href="https://mozilla.github.io/standards-positions/" target=_blank>https://mozilla.github.io/standards-positions/</a>
+          </ul>
+          <p>元々は、Chrome が進めている仕様に対して明確な No(Harmful) を示すために作られた印象があるが、今では様々な仕様のポジションがわかって便利だ。
+          <p>ポジションのリクエストは誰にでもできるので、まだリストにないもので、<a href="">2020 年をふりかえる</a></h1>
+      <section>
+        <h2 id="intro"><a href="#intro">Intro</a></h2>
+        <p>例年通り 2020 年を振り返る。
+      </section>
+      <section>
+        <h2 id="blog"><a href="#blog">blog</a></h2>
+        <p>今年は 17 本書いた。
+        <p>書くペースも内容もある程度保てているので、理想的な状態なのかもしれない。
+        <p>後半は、書籍の執筆を始めたので、少しアウトプットが落ちている感じはあるが、原稿のストレスをブログで発散するような感じでうまく埋めていければと思う。
+        <p>最近「書きたいけど自分のブログを持ってない」「ブログを作ったら満足した」という話をよく聞くので、早い段階でドメインと基盤を用意しておいたのは良かったと思う。
+        <p>とにかくブログの執筆は 1 度止めると二度と復帰できない気がするので、このまま続けて行きたい。
+      </section>
+      <section>
+        <h2 id="web-技術解体新書"><a href="#web-技術解体新書">Web 技術解体新書</a></h2>
+        <p>書籍にまとめるということは、いつかやろうと思っていたが、色々思うように進まなかった。
+        <p>そんな中、ちょうど zenn が公開されたため、そこで公開していくことにした。
+        <ul>
+          <li><a href="https://zenn.dev/jxck/articles/web-anatomia-concepts" target=_blank>「Web 技術解体新書」執筆について</a>
+        </ul>
+        <p>一度に全部書くと挫折するので、できた章からあげるスタイルにし、今年は 1 章まで公開した。
+        <ul>
+          <li><a href="https://zenn.dev/jxck/books/origin-anatomia" target=_blank>Origin 解体新書 v1.5.2</a>
+        </ul>
+        <p>来年中にはおおよそ書き上げたいが、自宅にいる時間が長いためメリハリがなく、もくもく会などもやりにくいため、なかなか難しい。
+        <p>既に 2 章が結構重くて進まないでいるので、年末の長くて予定が無い休み中になんとか進めたい。
+      </section>
+      <section>
+        <h2 id="mozaic.fm"><a href="#mozaic.fm">mozaic.fm</a></h2>
+        <p>Monthly(11) + Yearly(1) + 通常回(4) + Update(1) = 17 本公開した。
+        <p>去年の振り返りで「来年こそ年 3 回くらいは通常回をやりたい。」と書いてたのを今思い出したが、達成できていたのはよかった。
+        <p>Monthly はもう馴染んで手の抜きどころがわかってきたし、通常回も濃いものができたので満足度が高い。
+        <p>今年の前半に <a href="https://blog.jxck.io/entries/2020-05-06/mozaic-v3-release.html">サイト自体を PWA 対応してリニューアル</a> し、割と新し目の機能をふんだんに入れたが、以降まったくメンテをしてないので少し直さないとなと思う。
+        <p>本当は、通常回でも Monthly でもない、もう 1 つの内容をやってみようか考えていたが、少しアレンジが難しいことと、これ以上負荷を増やすのも難しいことを踏まえやらずにいた。
+        <p>なにより、出てくれたゲストの方々には感謝しか無い。
+      </section>
+      <section>
+        <h2 id="mozaic-bootcamp"><a href="#mozaic-bootcamp">mozaic bootcamp</a></h2>
+        <p>今年、GW の予定がみんな飛んだので、せっかく空いたのだからと内輪で Online の Bootcamp を実施した。
+        <p>去年は Podcast で公開募集し、選考にも時間をかけたが、今回は知り合いのみで固めたため実施の負荷は低かった。
+        <p>来年も主要な連休で自粛が続き、予定が空いた希望者がいれば、開催を考えてもいいのかもしれない。
+      </section>
+      <section>
+        <h2 id="web_study-jp"><a href=かの問題だ。特に新規開発なら、気をつけて進めれば、スコアを満たすことなどそこまで難しいことではない。
+        <p>いくら 1st Party が速くても、それを一瞬で台無しにできるのが 3rd Party 、具体的には Tag Manager の中に貼られた広告や SNS パーツや Analytics のタグだ。これらは自分たちで手を入れられないため、改善といっても実装を変えるといったことはできない。できるのは、タグを入れるか入れないかの選択くらいだ。さらに広告などは、表示のたびに落ちてくるものが違うため、結果も一定とはならない。
+        <p>これら 3rd Party Tag は、入れれば入れるだけ遅くなることが多いが、広告収益で成り立つメディアなどにおいては、広告を表示してこそサイトに存在意義がある場合もあり、消すという話にはなりにくい。それを最適化するためのアナリティクスも、なんなら複数ベンダのものが入っている場合も多い。
+        <p>技術的な問題以外に、Tag Manager の中の管理は開発者ではなくマーケティング部門が握っていて、開発者が知らないところで追加されたり、使ってなさそうだから消したくても誰が管理しているかわからないから消せないなどの運用の歪も目立つ。
+        <p>したがって CWV の改善の本番は、1st Party の改善が終わったあと、3rd Party Tag の中を改善するために、そこを管理するガバナンスのために組織の連携に手を入れるところまで話が膨らみがちだ。しかもボトルネックがそちらである以上 1st Party をちょっと改善したところで、全体としては何も変わっていないというケースも多い。
+        <p>逆に 3rd Party Tag を消した状態で CWV を測ったらグリーンで、そこにマーケとの交渉を終えて折衷案に整理し終えた 3rd Party Tag を差し込んだらレッドになるような場合は、手詰まりとなる。タグを差し込む位置を工夫したり、読み込みをなんとか遅延させたりして、とにかく初期表示に干渉しないように読み込むぐらいしかできることがなかったりする。
+        <p>AMP はなんだかんだメジャーなタグはそのまま使うことができていたので、AMP Valid にさえできればそれでよかった。CWV の改善によって 3rd Party タグの問題が浮き彫りになった今後は、CWV への影響を加味して 3rd Party Tag のベンダが選ばれるようになっていくのではと思うこともある。ベンダ側も自社のタグが外されないように、実装の改善を走らせているころなのではないだろうか?
+      </section>
+      <section>
+        <h2 id="amp-as-framework"><a href="#amp-as-framework">AMP as Framework</a></h2>
+        <p>CWV という指標によって、「遅くないサイトである」という評価が中立的に行えるようになり、これをもって「AMP であるかどうか」を指標に使う必要がなくなった。結果、AMP は当初の目的を達成し、これ以上優遇される必要がなくなった。さらにいえば、AMP だけど CWV 的に遅いサイトが存在する可能性を考えると、「優遇」は積極的にやめていくべきということにもなる。
+        <p>これが筆者の理解している AMP が「トーンダウン」しているという現状のバックグラウンドコンテキストだ。
+        <p>では人参を失った AMP にこれ以上価値は無いのだろうか?
+        <p>実際、トーンダウンしているのは Google の検索結果の中での話であって、AMP HTML が役目を終えたのかというとそれはまた別の話だと筆者は考える。
+        <p>そもそも CWV を改善し、グリーンスコアを維持し続けるのは、�ためのものではない。
+        <p>通常の HTML レスポンスも SXG によって署名することができ、それは CDN から配布されてもブラウザ上では Origin の URL で表示できる。
+        <p>Google の検索結果はこの Non AMP な SXG にも対応を開始し、サイトが SXG を配信していればそれを収集し SXG の CDN から代理で配布するようになった。しかも、ただ検索結果のリンクを SXG に置き換えるだけでなく、prefetch を行うことで、リンクをクリックする前に取得が完了するようになった。
+        <ul>
+          <li><a href="https://developers.google.com/search/docs/advanced/experience/signed-exchange" target=_blank>Google 検索で Signed Exchange の利用を開始する | Google Developers</a>
+        </ul>
+        <p>ボトルネックの大半はネットワークアクセスである Web において、クリック時にリソースが Prefetch Cache でヒットし手元に揃っている状態は大きなアドバンテージだ。特にモバイルファーストでパフォーマンスを考える CWV 以降では、初期表示の改善が期待できる点で実施する価値がありそうだ。(また Origin からの配信ではなくなるのだが)
+        <p>こうした投機的取得で問題になるのは IP リークだ。今回のように検索結果の最初のページに prefetch のリクエストが飛ぶような作りだと、実際にはそのページに遷移しなかったとしても、IP などの情報が Origin には渡っていることになる。しかし、今回の prefetch は Google の検索結果から Google の SXG CDN に対してリクエストが飛ぶだけなので、Origin は何の情報も得ることはない。
+        <p>このように、SXG が使えるのも、もとはといえば AMP があったからだと考えると、きちんと資産は活用されている。そして、その Non AMP SXG に対応するにあたって、本サイトでは AMP を落とすことになった。
+        <ul>
+          <li><a href="https://blog.jxck.io/entries/2021-05-28/blog-over-sxg.html">Non AMP SXG による Prefetch 対応と AMP 提供の停止 | blog.jxck.io</a>
+        </ul>
+        <p>本サイトでは、AMP の対応に始まり、そこから派生した様々な仕様を検証し、その検証の最終地点として AMP の対応を終わることになったと考えると、やはり最初に特に興味があるわけでも好きでもない AMP を検証のために対応しておいたことは、いろいろな Web 技術を検証するために作った本サイトの目的からすると、やっておいてよかったと振り返ると思う。
+      </section>
+      <section>
+        <h2 id="今後"><a href="#今後">今後</a></h2>
+        <p>AMP に対応し、AMP SXG に対応し、Non AMP SXG へ移行したことで AMP を辞めた本サイトだが、その流れで次にやるべきことがあるとすれば Bento AMP の検証ということになる。本サイトは、基本的にフレームワークについては対象外としているが、順当にピュア WebComponents ライブラリとして成長していくなら、試す価値はあるだろう。その日が来ることも考えて、AMP を生成するコード自体はまだ残してある。
+        <p>そして、まだまだ途中である WebPackaging 関連の仕様や、最近話題の Prerender2 を始めとした Instant &amp; Seamless 関連の API など、広義にはここまでの流れを汲んだ様々な仕様もあるため、引き続きそうした仕様も試しつつ、これからどうなっていくのかを見続けていきたい。
+      </section>
+      <section>
+        <h2 id="reference"><a href="#reference">Reference</a></h2>
+        <ul>
+          <li><a href="https://mozaic.fm/episodes/22/amp.html" target=_blank>mozaic.fm ep22 AMP</a>
+          <li><a href="https://mozaic.fm/episodes/25/monthly-web-201707.��易ではない。ただの <code translate=no>alert()</code> であれば得られる情報はないが、<code translate=no>prompt()</code> の場合はユーザに入力を求め、それを JS で取得することができてしまう。
+        <p>これを利用し、悪意のあるものが 3rd Party iframe から <code translate=no>prompt()</code> を表示し、ユーザを騙して情報を入力させる攻撃が実際に存在するそうだ。ユーザがこれを、自分が訪れたサイトが出したものだと勘違いすれば、そこでは「<em>なりすまし</em>(spoofing)」が成立していることを意味する。「先に進むにはパスワードを入力してください」とでも言われれば、うっかり入れてしまうユーザも存在するだろう。
+        <p>この Intent to Remove は、ユーザに「この <code translate=no>prompt()</code> は誰が出しているのか」を UI で説明するのは難しく、それは UI を不必要に複雑にするだけであると説明している。
+        <p>そこで、以下の理由からこの機能自体を削除しようという提案だ。
+        <ul>
+          <li>Cross Origin iframe の JS ダイアログの使用率は低い
+          <li>JS ダイアログが使用されていても一般的にサイトの主要な機能には必要ない
+          <li>ダイアログがどこから来ているのかを確実に説明することが難しい
+        </ul>
+        <p>さらに、Cross Origin のダイアログがそもそもなくなれば、ホスト名の表示を削除してダイアログをさらに簡素化したり、ダイアログをコンテンツエリアの中央に表示してページの一部であることをより明らかにするよう改善できるといったメリットも説明されている。
+        <p>Cross Origin iframe が埋め込まれたページにおいては、他にも <a href="https://docs.google.com/document/d/1x5QejvpyQ71LPWhMLsaM1lWCfSsBsSQ8Dap9kJ6uLv0/edit#heading=h.u4dloygy0zkd" target=_blank>Permission を求める際に「誰が求めているのか」をユーザに伝えるのが難しい</a> という問題も知られているため、これと同等の議論があったと予想される。
+        <p>Intents には Use Counter も載っているので引用する。
+        <link rel=stylesheet property=stylesheet type=text/css href="https://www.jxck.io/assets/css/table.css?260211_230947">
+        <figure>
+          <figcaption>API ごとの Use Counter</figcaption>
+          <table>
+            <thead>
+              <tr>
+                <th class=align-center>Feature</th>
+                <th class=align-center>% of Page Loads with usage (from cross-origin iframes)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class=align-center>window.Alert</td>
+                <td class=align-center>0.006</td>
+              </tr>
+              <tr>
+                <td class=align-center>window.Confirm</td>
+                <td class=align-center>0.003</td>
+              </tr>
+              <tr>
+                <td class=align-center>window.Prompt</td>
+                <td class=align-center>0.00006</td>
+              </tr>
+              <tr>
+                <td class=align-center>Total</td>
+                <td class=align-center>0.00906</td>
+              </tr>
+            </tbody>
+          </table>
+        </figure>
+        <p>しかし、実際に M92 がリリースされてからは、この機能が壊れたことによる影響が多数報告されていたため、実装者が想定していた以上に影響はあったといえるだろう。
+      </section>
+      <section>
+        <h2 id="他のブラウザの反応"><a href="#他のブラウザの反応">他のブラウザの反応</a></h2>
+        <p>実際にロールアウトしたのが Chrome/Edge であったため、いつものように「また Google が勝手にやっている」と思う人もいるようだが、実際には他のブ�る場合</a></h3>
+          <p><code translate=no>&lt;iframe&gt;</code> を提供し、コンテンツがその <code translate=no>&lt;iframe&gt;</code> を直接埋め込んでいる場合は、もうその <code translate=no>&lt;iframe&gt;</code> 内でなんとかするしかないだろう。
+          <p><code translate=no>&lt;iframe&gt;</code> が領域を広めに確保していれば、その中で出せる範囲のダイアログを出すしか無いし、<code translate=no>&lt;iframe&gt;</code> が十分な領域を持ってない場合(ボタンだけなど)はできることは少ないだろう。
+          <p>サイト側に <code translate=no>&lt;iframe&gt;</code> からのメッセージを送り、それを受け取って何かをするようにサイト側の JS を直してもらえるならなんとかなるが、そうでない場合は <code translate=no>&lt;iframe&gt;</code> での提供をやめて前述の JS 提供の形態に変えるか、もしくはダイアログ自体を諦めて仕様を変えるしか無いように思う。
+          <p>もちろん筆者が見落としている実装方法があるかもしれないので、良い方法があれば共有すると良いだろう。
+        </section>
+      </section>
+      <section>
+        <h2 id="web-の互換性と安全性"><a href="#web-の互換性と安全性">Web の互換性と安全性</a></h2>
+        <p>今回の件で、実装が壊れて対応に追われた人もいるだろう。そういう人達からすれば迷惑な話だと思うし、恨みの一つも言いたくなる気持ちはわからなくはない。
+        <p>実際、ここまで問題になれば、Chrome にしてもプランの変更や OT の延長などがあり得るかもしれないが、実装の変更をしないで済むかというと、そうはならないだろう。どうあれ、近い将来にこの機能は無効になると思われるし、そう思って行動すべきだ。
+        <p>「<em>Web は互換性を維持する</em>」という大原則は知られているだろう。そこと比べれば今回は大きく互換性を壊していることになる。しかし、実は Web には互換性よりも大事なことがある。それが「<em>ユーザの安全</em>」だ。
+        <p>Web には歴史的に様々な機能があり、それらがその時点では「正しいユースケース」とみなされていても、時代が変わるごとにそうではなく「危険な機能」であると見直されることがよくある。
+        <p>例えば Spectre の登場により Shared Array Buffer が無効になるのも、Cookie のデフォルトが SameSite=Lax になるのも、HTTPS でないと URL バーが赤くなるのも、全ては時代とともに高度になる潜在的な危険から、ユーザを守るために「互換性を壊してでも直すべきだ」とされて起こる変更だ。
+        <p>そして、そうした変更は Opt-In で提供しても実装が変わらないと浸透せず、多くの実装はいつまでたっても変わらないために、ブラウザがデフォルトとしてリリースすることで、変更を実装に強制するということを、分かった上で積極的に行っていく時代に既になっている。
+        <p>Web がそうなっている以上、その変更に合わせてユーザが安全に使えるように実装を更新するのも、開発者およびサービス/コンテンツ提供者の使命といっても、過言でないのではないだろうか。
+        <p>一方で、Reverse Origin Trials があるとはいえ、Google のアナウンスが適切であったかについては、筆者も疑問に思わなくもない。一次情報として blink-dev の話はあるが、それ以外にもう少しアナウンスがあっても良さそうには思う。
+        <p>本サイトや、筆者が行っている <a href="https://mozaic.fm" target=_blank>mozaic.fm</a> の Monthly Web が少しでもそうし�:#E1E4E8">()</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  ]))</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">])</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> list_member</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> alt</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">([</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  sf_item,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  inner_list</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">])</span></span></code></pre>
+          <p>これを書き下していきながら、一番下層の <code translate=no>token()</code> まで実装しきれば、パース自体はできあがる(実際には下から書くが)。
+          <p>あとはパースしながら、例えば数字を <code translate=no>parseInt()</code> したり、Dict を Map や Object に詰めたり、多少の最適化(<code translate=no>CRLF = CR / LF</code> を <code translate=no>token(/\r\n/)</code> にする)などを適宜入れる、などの処理を間にはさみながら組み上げれば良い。
+          <p>組み上げた結果は、以下のようになる。
+          <ul>
+            <li>
+              Jxck/structured-field-values
+              <ul>
+                <li><a href="https://github.com/Jxck/structured-field-values/blob/master/bnf/bnf.js" target=_blank>https://github.com/Jxck/structured-field-values/blob/master/bnf/bnf.js</a>
+              </ul>
+            </li>
+          </ul>
+          <p>こうした処理を高度に抽象化したものがツールとして提供されていたりもするが、この考え方だけ覚えておけば、どんな言語でも RFC の ABNF 程度であれば実装が可能になるだろう。
+          <p>そして、この実装の過程で処理ができない ABNF が出てくれば、そこで ABNF 側のバグを見つけることができるというわけだ。この実装によって見つかった <a href="https://github.com/httpwg/http-extensions/issues/1273" target=_blank>SFV の Issue</a> もある。
+        </section>
+      </section>
+      <section>
+        <h2 id="ietf-と-whatwg-での違い"><a href="#ietf-と-whatwg-での違い">IETF と WHATWG での違い</a></h2>
+        <p>おそらく、実際のプロトコル実装は、ここで紹介したような実装を採用しているものは少ないと思われる。
+        <p>この実装は、ABNF に忠実な実装ができるかもしれないが、それがパフォーマンスやメモリ効率の視点から最適とは限らないからだ。
+        <p>したがって、各実装者が ABNF のルールに基づいて、それを再現できる実装を起こす。その過程で、見落とされる ABNF 上の曖昧な点があっても、実装同士を通信させてそれが動いていればそれで良いのだ。
+        <p>一方で WHATWG は、主にブラウザの API を対象としているため、ブラウザ同士の厳密な互換性を維持することを考えると ABNF のような定義を採用するのは難しい。
+        <p>代表例としては URL の仕様は、IETF の RFC と WHATWG それぞれに仕様がある。
+        <ul>
+          <li><a href="https://datatracker.ietf.org/doc/html/rfc3986" target=_blank>RFC 3986 - IETF</a>
+          <li><a href="https://url.spec.whatwg.org/" target=_blank>URL Standard - WHATWG</a>
+        </ul>
+        <p>RFC の方は URL のフォーマットが ABNF で書かれているが、WHATWG はパースのアルゴリズムが書かれている。前者は、実装方法に制限が無いが、WHATWG は実装のアルゴリズムが基本的�非難する Web 開発者の姿も容易に想像できる。
+        <p>ではなぜこんな仕様が提案されているかというと、そこに需要があるからだろう。筆者はこの提案にあまり詳しくないが、まあ <em>現時点において</em> は Wi-Fi とキャリア回線の使い分けは、特にモバイルアプリでは当たり前の機能なので、それをそのまま Web に持ち込めばこうなるだろうとは思う。
+        <p>では、仮にこれを Pull 型で考えると何があるだろうか?
+        <p>問題は「Wi-Fi に繋がっている」ことを「大きいデータを送信して良い」に解釈していることだ。もしネットワークの切り替えがダウンロードするファイルのサイズに起因する問題なら、例えばこれからダウンロードしようとしているファイルのサイズを明示するアノテーションを用意し、それをダウンロードするかしないかの判断はクライアントに委ねるといった方法が考えられる。
+        <p>選択肢がクライアントにあるということは、ユーザがブラウザや OS に設定した制限や、端末から取得できるキャリアやプランなど様々な情報を元に、どう挙動するかを選択できる。
+        <p>Pull 型の実装の本質は、「クライアント実装に対して選択肢を与える」ことも意味する。逆を言えば、Push 側の実装とは「こう挙動しろ」という命令をクライアントにしているに他ならず、その命令が時代とそぐわなくなっても更新されない実装が残る状態が、先程から述べている広義の Ossification とみることができるだろう。
+      </section>
+      <section>
+        <h2 id="promise-の-throw"><a href="#promise-の-throw">Promise の throw</a></h2>
+        <p>特定の意味を持つ API を、その意味を無視して用いる場合も問題が発生し得る。
+        <p>言語において、例外を投げることは「なんらかの例外的なことが起こった」という意図を示すために使われている。それが適切に処理されることは、正常系の処理を継続するために必要不可欠なことだ。
+        <p>その価値は、UI においては一層重要になる。Node.js でのプロセスは処理されなければプロセスが落ちるためすぐにわかるが、ブラウザは例外が捕捉されなかっただけでページをエラーにしたり、タブを落としたりすることはできない。また、ブラウザでどんなに例外が上がろうと、開発者は手元の <code translate=no>/etc/error.log</code> ファイルで監視できるわけでもなく、なんらかの方法で積極的に収集する必要がある。そうしたニーズに敏感なブラウザという環境は、DevTools との Integration や CSP, Reporting などの標準を整備しつつあり、エコシステム側でもブラウザで起こっていることを知るためのサービスやツールが育ちつつある。
+        <p>これらは、ブラウザで投げられる例外や、発生するエラーは、開発者が知る必要がある何かしらの問題を表し、それを Report し収集することは問題を解決するための行為だという合意のもとに成り立っている。
+        <p>もし、ここで例外の <code translate=no>throw</code> を例外の発生以外の用途で利用したり、レポートの送信を本来の目的以外の方法で利用することが一般的になれば、その合意が崩れることになりかねない。その歪はまた、「エラーでしか投げられない例外」、「本当に問題があったときにしか送れないレポート」、「throw をフックするデバッグ時に無視しても良い例外」などといったいびつな仕様の標準化か、「ブラウザの嘘」などによってカバーされるか�sources</a>
+            </ul>
+          </li>
+        </ul>
+        <p>ここにあるのは、非常にざっくりとした枠組みだ。Link Click や Form Submit 以外でも、XHR, <code translate=no>&lt;img&gt;</code>, <code translate=no>&lt;script&gt;</code>, <code translate=no>background-image</code>, <code translate=no>@font-face</code> etc etc etc と、様々なところでリソースは取得されるが、それらが実際にどう挙動すべきかは Well-Defined とは言えない状況であり、実装差もあった。
+        <p>リダイレクトはフォローするか? Basic 認証があったらどうするか? ステータスコードが 700 だったら? 指定されたのが <code translate=no>data:</code> や <code translate=no>about:</code> だったら? Referer ヘッダに載せる値は? など、一見簡単そうに見えて実はかなり複雑なのだ。
+        <p>(ということが、Anne のブログに書かれていたのだが、このブログはもう消えてしまった。これに至っては WebArchive にもない。Google 検索のキャッシュがあるので一応リンクを貼っておこう。それがいつまで見られるかはわからないが。)
+        <ul>
+          <li>
+            Fetching URLs - Anne&apos;s Blog
+            <ul>
+              <li><a href="https://annevankesteren.nl/2013/05/fetching-urls" target=_blank>https://annevankesteren.nl/2013/05/fetching-urls</a>
+              <li><a href="http://webcache.googleusercontent.com/search?q=cache:fhWIF6caEOgJ:https://annevankesteren.nl/2013/05/fetching-urls&hl=ja&gl=jp&strip=1&vwsrc=0" target=_blank>http://webcache.googleusercontent.com/search?q=cache:fhWIF6caEOgJ:https://annevankesteren.nl/2013/05/fetching-urls&amp;hl=ja&amp;gl=jp&amp;strip=1&amp;vwsrc=0</a>
+            </ul>
+          </li>
+        </ul>
+        <p>特に Ajax によるマッシュアップの隆盛が、Origin を跨いだ連携を必要としながら、現実解が JSONP しかない状態は問題があったため、明示的に Origin を跨ぐ CORS が策定されていくことになるが、その仕様をそのまま HTML5 の仕様に追加していくのは実際かなり複雑だった。その後には、接続先を制限する CSP のマージも考えないといけない。
+        <p>そこで Anne は、「<em>ブラウザがリソースを取得するとはどういうことか</em>」を整理し、仕様として切り出した。それが Fetch のスペックだ。
+        <ul>
+          <li>
+            Fetch Standard
+            <ul>
+              <li><a href="https://fetch.spec.whatwg.org/" target=_blank>https://fetch.spec.whatwg.org/</a>
+            </ul>
+          </li>
+        </ul>
+        <p>この仕様は、XHR の改善版である <code translate=no>fetch()</code> を目的とした仕様に見えるが、出自から考えると <code translate=no>fetch()</code> 自体はおまけのようなものだ。重要なのは仕様の前半に、前述のような細かい挙動をアルゴリズムとして整理し、レビューし、テストを書き、メジャーブラウザがそれを参照することで「どのブラウザでも同じように Fetching が行われる」ことを目指して作られている。し、そこに最大の価値がある。
+        <p>これにより HTML にある「リソースの取得を伴う API」は全て Fetch を参照すれば良くなった。新しく作られる API も、リソースの取得は Fetch を参照すれば良い。継ぎ足しで作られた仕様が、大きくリファクタリングされたのだ。
+        <p>Fetch の仕様が生まれたことは、他にも多くの副産物を産んでいる。取得するリソースを示すのは常に URL だが、IETF の URL 仕様はあくまで BNF でフォーマットを指定するのみで、パースの仕方は実装に依存する。しかし、ブラウザはそれをパースした結果が「どのブラウザでも同じ」でないとセキュリティ上の問題�k:#85E89D">script</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> src</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"https://ads.example/publisher.js"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">>&#x3C;/</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">script</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">></span></span></code></pre>
+        <p>このページにアクセスした際、広告ネットワークには以下のようなリクエストが飛ぶ。
+        <pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0" data-code="http"><code translate="no"><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">GET</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> /publisher.js </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">HTTP</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">/</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1.1</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">Host</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ads.example</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">Cookie</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> id=31d4d96e407aad42</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">...</span></span></code></pre>
+        <p>このリクエストを受け取った楽天は、「アカウントは不明だが、このユーザは、先ほどミネラルウォーターを見ていたユーザだ」とわかる。結果、返した JS が動的に <code translate=no>&lt;iframe&gt;</code> を埋め込み、そこにミネラルウォーターに関する広告を返すことができるのだ。
+        <p>実際に閲覧データや購買データをやり取りしなくても、両者が同じ広告ネットワークを利用しているだけで、この仕組みが実現できているわけだ。
+      </section>
+      <section>
+        <h2 id="3rd-party-cookie-の正体"><a href="#3rd-party-cookie-の正体">3rd Party Cookie の正体</a></h2>
+        <p>このとき、ユーザ自身は広告主(ex. 楽天)や媒体主(ex. Yahoo)にアクセスしているため、広告主や媒体主の Cookie を付与されても特に不思議なことではない。しかし裏では「直接アクセスしていない広告ネットワークにも Cookie が送られている」ことになり、こちらはユーザが意図したものとは言えないだろう。
+        <p>ここで「広告主」と「媒体主」が 1st Party で、第三者である「広告ネットワーク」が 3rd Party となり、付与される Cookie がそれぞれ 1st Party Cookie と 3rd Party Cookie になるのだ。こう考えれば「2nd Party Cookie」と呼ばれるものは存在しないことがわかるだろう。
+        <p>また、「先ほど興味がありそうだったけど購買に繋がらなかった広告を、別のサイトでもリコメンドする」というこの方式を、「リターゲティング」などと呼ぶ。リターゲティングは、広告における 3rd Party Cookie の代表的なユースケースの 1 つだ。
+        <p>そして、もちろんこのような仕組みになっていることを知らない一般ユーザの中には、「他のサイトで水を見ていたら、別のサイトでも水の広告が出た」という事実を、単純に「気持ち悪い」と感じるユーザもいる。これが、3rd Party Cookie が問題視される原因の 1 つでもあるのだが、それについては追って解説�<!DOCTYPE html>
+<html lang=ja>
+<head prefix="og: http://ogp.me/ns# fb: http://ogp.me/ns/fb# article: http://ogp.me/ns/article#">
+  <meta charset=utf-8>
+  <meta name=viewport content="width=device-width,initial-scale=1">
+  <meta name="text-scale" content="scale">
+
+  <link rel=author    href=https://jxck.io/humans.txt>
+  <link rel=manifest  href=/manifest.webmanifest>
+  <link rel=alternate href=/feeds/atom.xml type=application/atom+xml title=blog.jxck.io>
+  <link rel=canonical href=https://blog.jxck.io/entries/2023-12-06/3pca-tracking.html>
+
+  <link rel=preload as=script href=https://www.jxck.io/assets/js/main.js?250125_005554>
+
+  <script defer src=https://www.jxck.io/assets/js/main.js?250125_005554></script>
+
+  <link rel=icon type=image/svg+xml sizes=any href=https://blog.jxck.io/assets/img/jxck.svg>
+  <link rel=icon type=image/png sizes=120x120 href=https://blog.jxck.io/assets/img/jxck.120x120.png>
+  <link rel=icon type=image/png sizes=300x300 href=https://blog.jxck.io/assets/img/jxck.300x300.png>
+  <link rel=icon type=image/png sizes=600x600 href=https://blog.jxck.io/assets/img/jxck.600x600.png>
+  <link rel=icon type=image/png sizes=1200x1200 href=https://blog.jxck.io/assets/img/jxck.1200x1200.png>
+  <link rel=icon type=image/png sizes=3000x3000 href=https://blog.jxck.io/assets/img/jxck.3000x3000.png>
+
+  <link rel=icon type=image/webp sizes=120x120 href=https://blog.jxck.io/assets/img/jxck.120x120.webp>
+  <link rel=icon type=image/webp sizes=300x300 href=https://blog.jxck.io/assets/img/jxck.300x300.webp>
+  <link rel=icon type=image/webp sizes=600x600 href=https://blog.jxck.io/assets/img/jxck.600x600.webp>
+  <link rel=icon type=image/webp sizes=1200x1200 href=https://blog.jxck.io/assets/img/jxck.1200x1200.webp>
+  <link rel=icon type=image/webp sizes=3000x3000 href=https://blog.jxck.io/assets/img/jxck.3000x3000.webp>
+
+  <link rel=apple-touch-icon type=image/png sizes=120x120 href=https://blog.jxck.io/assets/img/jxck.120x120.png>
+  <link rel=apple-touch-icon type=image/png sizes=300x300 href=https://blog.jxck.io/assets/img/jxck.300x300.png>
+  <link rel=apple-touch-icon type=image/png sizes=600x600 href=https://blog.jxck.io/assets/img/jxck.600x600.png>
+  <link rel=apple-touch-icon type=image/png sizes=1200x1200 href=https://blog.jxck.io/assets/img/jxck.1200x1200.png>
+  <link rel=apple-touch-icon type=image/png sizes=3000x3000 href=https://blog.jxck.io/assets/img/jxck.3000x3000.png>
+
+  <link rel=apple-touch-icon type=image/webp sizes=120x120 href=https://blog.jxck.io/assets/img/jxck.120x120.webp>
+  <link rel=apple-touch-icon type=image/webp sizes=300x300 href=https://blog.jxck.io/assets/img/jxck.300x300.webp>
+  <link rel=apple-touch-icon type=image/webp sizes=600x600 href=https://blog.jxck.io/assets/img/jxck.600x600.webp>
+  <link rel=apple-touch-icon type=image/webp sizes=1200x1200 href=https://blog.jxck.io/assets/img/jxck.1200x1200.webp>
+  <link rel=apple-touch-icon type=image/webp sizes=3000x3000 href=https://blog.jxck.io/assets/img/jxck.3000x3000.webp>
+
+  <meta name=author              content=Jxck>
+  <meta name=description         content="このエントリは、3rd Party Cookie Advent Calendar の 6 日目である。3rd Party Cookie のカレンダー | Advent Calendar 2023 - Qiitahttps://qiita.com/advent-calenda...">
+  <meta name=keywords            content="cookie,3pca">
+  <meta name=theme-color         content=#000000>
+
+  <meta property=og:type         content=article>
+  <meta property=og:url          content=https://blog.jxck.io/entries/2023-12-06/3pca-tracking.html>
+  <meta property=og:title        content="3PCA 6 日目: トラッキングの問題 | blog.jxck.io">
+  <meta property=og:site_name    content=blog.jxck.io>
+  <meta property=og:description  content="このエントリは、3rd Party Cookie Advent Calendar の 6 日目である。3rd Party Cookie のカレンダー | Advent Calendar 2023 - Qiitahttps://qiita.com/advent-calenda...">
+  <meta を懸念してのことだ。これは、そもそもの DoubleClick のプライバシーポリシーにも違反していることが指摘された。
+        <p>この事件は、3rd Party Cookie が引き起こしているトラッキングの問題を、プライバシーについての社会問題として捉える流れを助長するきっかけとなったのだ。
+      </section>
+      <section>
+        <h2 id="トラッキングからのオプトアウト"><a href="#トラッキングからのオプトアウト">トラッキングからのオプトアウト</a></h2>
+        <p>ユーザはトラッキングを行う事業者にオプトアウトを求めることになるが、ここでは基本的に 3 つの方法が考えられている。
+        <ol>
+          <li>オプトアウトを示す Cookie を保存し、それを送られた広告ネットワークはトラッキングしない。
+          <li>トラッキングしている業者のリストを作り、それをブラウザなどに読み込んで設定する。
+          <li>ユーザの意図を何らかの方法で表明する(ブラウザからオプトアウトを示す HTTP ヘッダなどを送るか、ダイアログで同意を取るなど)。
+        </ol>
+        <p>当時から現在に至るまで、広告会社が行っていたのは、基本的には 1 だ。「この URL にあるボタンをクリックすればオプトアウトできる」という運用だ。
+        <p>しかし、そういう業者が何百もあるため、ユーザはそれぞれ全部を巡回して Cookie を集めて回らないといけない。Cookie はそのドメインにしか送られない仕様上、1 個保存して全部オプトアウトというわけにはいかないのだ。
+        <p>また、その Cookie もあくまでただの Cookie であるため、どこかで消える。むしろ、プライバシーに敏感で、毎回 Cookie を削除しているようなユーザは、そのタイミングでオプトアウト Cookie も消えてしまうわけだ。
+      </section>
+      <section>
+        <h2 id="対策の歴史"><a href="#対策の歴史">対策の歴史</a></h2>
+        <p>したがって、この問題への対策は「トラッキングを勝手にはできないようにすべきだ」というものだ。トラッキングするのであれば「ユーザの許可を取るべきだ」という話になる。
+        <p>しかし、単に「許可を取りましょう」と言っても、サービス側にとって従うインセンティブがない。もし企業に強制するなら、制度を整備し法的にアプローチする必要がある。しかし、何をどう法律にすると解決するのかは、決して簡単に決められる問題ではない。
+        <p>一方、「3rd Party Cookie があるせいでトラッキングできるんだから、3rd Party Cookie をなくしてしまえばいいじゃないか」という話も、実は何度も出てきている。
+        <p>3rd Party Cookie を単純に無効にすれば、確かにトラッキングはできなくなる一方、ここまでに紹介した便利な認証連携などもできなくなってしまう。
+        <ul>
+          <li>埋め込まれた YouTube がユーザのアカウントにならないため、課金ユーザにも広告が出る
+          <li>埋め込まれた Disqus がユーザのアカウントにならないため、コメントを投稿すると Anonymous になる
+          <li>埋め込まれた Facebook がユーザのアカウントにならないため、Facebook に遷移しないと「いいね」できない
+          <li>埋め込まれた Stripe がユーザのアカウントにならないため、Stripe に遷移しないと支払えない
+        </ul>
+        <p>単に不便になるだけならまだしも、連携しているサービスに遷移し、認証して戻ってきても、埋め込んだ側が認識できないためいつまでもログインできない、つまり�ザによるブロックの現状</a></h2>
+        <p>先に進む前に、そもそもブラウザによる「3rd Party Cookie のブロック」がどういう状況だったのかをまとめておく。
+        <p>これは、だいたい 2016 年あたりの実態だと思ってもらって良い。
+        <section>
+          <h3 id="chrome-firefox-opera-etc."><a href="#chrome-firefox-opera-etc.">Chrome, Firefox, Opera, etc.</a></h3>
+          <p>昔からプライバシー意識の高いユーザには、トラッキングから明示的にオプトアウトする機能へのニーズも多く、ブラウザは標準でそうした機能を提供してきた。
+          <p>IE が一時期実施して失敗した、いわゆる Do Not Track List 形式のブロッキングは、やはりスケールしなかったため、最も広く普及したのは「Cookie の無効化」だ。
+          <p>設定から「すべての 3rd Party Cookie をブロックする」や、場合によっては「Cookie をブロックする」といったものもあった。トグルボタンで有効無効にするか、禁止レベルを設けて調整できるものもある。もちろん壊れるサイトが多く出るため、リテラシの高いユーザが自己責任で使うものにとどまった。
+          <p>少し視点を変えれば、広告ドメインとの通信自体を止めてしまう「広告ブロッカー」拡張や、ブロックはしないが閉じれば全て消える Private Mode のようなものも、広義には同じ問題への別のアプローチだろう。
+          <p>いずれにせよ、全ユーザに対してブロック機能をデフォルトにすると、やはり多くのサービスが壊れるため、決してそれをデフォルトにはできなかった。
+        </section>
+        <section>
+          <h3 id="ie"><a href="#ie">IE</a></h3>
+          <p>IE はブロックをデフォルトにしていたと言える。しかし、前述のように P3P の CP を何かしら送れば迂回できるため、実質的に形骸化していた。
+          <p>そして IE が引退し、Edge が EdgeHTML から Chromium ベースになってからは、基本的な挙動は Chrome と同じだ。セキュリティについての設定は、レベルに応じて変えられるような UI が別途実装されているが、あくまで任意の機能だ。
+        </section>
+        <section>
+          <h3 id="safari"><a href="#safari">Safari</a></h3>
+          <p>Safari も 2016 年の時点で、デフォルトでブロックしていたとされる。
+          <p>しかし、正確には 3rd Party Context での保存はブロックする。つまり、<code translate=no>&lt;iframe&gt;</code> で受信したレスポンスの <code translate=no>Set-Cookie</code> は無視するというものだ。
+          <p>1 度そのサイトにアクセスして保存した Cookie は、3rd Party Cookie としての「送信はされる」という制限だったのだ。
+          <p>これは要するに、1 度 Facebook や YouTube にログインしていれば、埋め込まれた「いいねボタン」は自分のアカウントでできるし、課金していれば埋め込み YouTube も広告が出ないということだ。
+          <p>「トラッカーのサイトは直接アクセスされることはない」という点で、デフォルトでブロックしつつ、壊れる機能を極力減らすという、かなりバランスが取れた設計ではあったと筆者は感じる。
+          <p>埋め込んだログインフォームからログインし、そのまま認証に繋げるような認証連携などは壊れる場合はあったが、その場合はログインフォーム自体を認証プロバイダで出し、1 度そこに遷移するといった実装によって解決された。
+          <p>また、後述するが、一旦ひっそりとトラッカーにリダイレクトし、Tracking Cookie を 1st Party Cookie として保� に埋め込まれた IDP がこれを呼ぶことで、IDP のログイン済み Cookie にアクセスでき、SSO を継続できるといった使い方をする。
+          <p>この時 <code translate=no>document.requestStorageAccess()</code> で何が起こるのかは実装次第だが、大きくは 2 つある。
+          <p>1 つ目は、Safari が ITP の最初でやっていたように「ユーザインタラクション」があるかを調べる方法だ。
+          <p>トラッキングを目的として、隠し <code translate=no>&lt;iframe&gt;</code> などに埋め込まれたリソースには、一般的にユーザは何も操作をしない。しかし、もしそれが埋め込まれたログインページ、動画、SNS ボタンなどであれば、ユーザはクリックやスクロールなど、何らかの操作をするだろう。
+          <p>こうした操作を「ユーザジェスチャ」と呼び、ジェスチャがある状態は「ユーザインタラクションがある」とみなされる。この場合は、対象はトラッカーではなく正規のユースケースとして Cookie を必要としているため、ブラウザはアクセスを許可できるわけだ。
+          <p>2 つ目は、もっと単純に「この <code translate=no>&lt;iframe&gt;</code> は Cookie へのアクセスを求めている」という許可の Prompt を出すというものだ。Push Notification と同じような、ブラウザが出すポップアップだ。そもそも通知の意味が一般ユーザに伝わるか怪しく、多くのユーザは反射的に Deny してしまうかもしれないため、扱いが難しいと思われる。
+          <p>よって、ブラウザはこの辺りを組み合わせながら、あまり簡単に取得できすぎず、しかし適切にユーザの意図を反映し、負荷がある程度低いところを常に探っている。今の実装は、まだ過渡期の可能性を踏まえておいた方が良いだろう。
+          <p>こうして、Safari は最終的に Partition をやめ、3rd Party Cookie をデフォルトでブロックしつつ、SAA でユーザが許可していたらアクセス可能、という方向に ITP の舵を切り直した。
+          <p>今では他のブラウザも実装しており、Firefox はこの時 Resolve されれば、Cookie だけでなく全 Storage API への許可が同時に手に入るといった細かい違いがある。
+        </section>
+        <section>
+          <h3 id="chips"><a href="#chips">CHIPS</a></h3>
+          <p>SAA は、パーティションをやめて、3rd Party Cookie へのアクセスを求めるために、場合によっては Prompt を出すことにした。
+          <p>しかし、許可を求めて Deny されるより、Partitioning でいいから許可を得ずに使いたいという場面もある。
+          <p>例えば、サイトの右下に 3rd Party のサポートチャットを埋め込んでいるような場合を考えよう。もし 3rd Party Cookie がブロックされると、毎回新規の会話になってしまう。しかし、過去の会話の履歴はなんとか残したい。この場合は、同じサポートチャットを埋め込んでいる別のサービス間で、同じ履歴を共有したいわけではない。
+          <p>この場合は、SAA で 3rd Party Cookie を使うよりも、Top Level ごとに異なる Partitioned Cookie で良いのだ。
+          <p>確かに、「デフォルトで全ての 3rd Party Cookie を Partitioning する」は失敗したが、「デフォルトで 3rd Party をブロックするが、Opt-In で Partitioning された Cookie へのアクセスを許可する」っていう方式が、SAA の代替としてあっても良いだろうということになった。
+          <p>ここで、それぞれが独自かつ暗黙的にやっていたことを、明示的かつオプトインな API として標準化するために Chrome が提案した�<p>今日は、Cookie に頼らない Tracking 手段としての、Fingerprinting について解説する。
+      </section>
+      <section>
+        <h2 id="fingerprinting"><a href="#fingerprinting">Fingerprinting</a></h2>
+        <p>3rd Party Cookie が無くても、トラッキングできると謳う製品の大半は、Fingerprinting に依存している可能性が高い。
+        <p>Fingerprinting は、ブラウザから取得できる情報をかき集めることで、ユーザごとに微妙に違う部分を手がかりに、ユーザを区別するという手法全般を指す。
+        <p>この手法の精度は、いかにエントロピーの高い情報をブラウザから取得できるかにかかっている。そして、そのベースとなる情報は IP と User-Agent だろう。
+        <p>IP だけでもかなり絞り込めはするが、同一ネットワークにいると同じ IP をポートを分けて使い回したり、時間が経つと別の人に割り当てられたりする。つまり IP のエントロピーは高いが、それのみで完璧な &quot;区別&quot; を実現できるとは言いがたい。
+        <p><code translate=no>User-Agent</code> 文字列は、使っているマシンやブラウザ、そのバージョンなど細かい情報が入っているため、同じネットワークにいても、使っている OS やブラウザが違うと異なる値になる。
+        <p>従って、大抵はこの 2 つをベースにし、さらに情報を付加することで、精度を高めていくことになる。
+        <p>追加の情報として用いられるのは、例えば以下のようなものだ。
+        <ul>
+          <li><code translate=no>Accept-Language</code> の設定言語
+          <li>ローカルに保存されているフォント情報
+          <li>接続されたカメラや USB などのデバイス情報
+          <li>WebRTC や Canvas などエントロピーの高い情報が取得可能な API のコール結果
+          <li>ブラウザ特有や、ユーザ設定によるリクエストヘッダ
+        </ul>
+        <p>こうした Fingerprinting を防ぐ実装も、続々とブラウザに入っている。
+        <section>
+          <h3 id="ip-の秘匿"><a href="#ip-の秘匿">IP の秘匿</a></h3>
+          <p>まず、Apple が公開した IP への対応が、Private Relay だ。これは Proxy を経由することで、サーバに見えるクライアントの IP を Proxy の IP に変えてしまうというものだ。発想自体は Tor と近い。
+          <p>インフラを利用するため有料ではあるが、IP さえ変わってしまえば、Fingerprinting についてはほとんど解決といってもいいレベルだろう。
+          <p>Mozilla や Brave は VPN を提供することで同等のことを実現している。
+          <p>また、IP の秘匿を標準化するために、IETF では OHTTP という仕様の標準化作業を行っており、Chrome や Firefox が、Fastly などの Proxy との対応を進めていく予定を公開している。
+          <p>注意点として、IP の置き換えもまた、さまざまなユースケースに影響を与える。
+          <p>例えば、ユーザの接続している国や地域は IP ベースで判断されることが多く、これはアクセス管理や、前述した GDPR の EU 判定などに使われる。こうしたケースでも緩やかに国や地域を知ることができるよう、Private Relay は IP のリストを公開し、その情報は変わらないように情報提供がされている。
+          <p>もう 1 つは、犯罪対策だ。何かサイバー犯罪が起こった場合、犯人の特定は IP をプロバイダに問い合わせることで突き止めることが多いが、Proxy が挟まるとそれが困難になる。この問題がどのように対応されていくのかは、筆者もずっと気にしているが、まだ明確な指針は把握し�97583">    return</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> true</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">else</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> false</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  }</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+        <p>そこに後発の IE が登場した時、IE は <code translate=no>&lt;frame&gt;</code> に対応しているにもかかわらず <code translate=no>MSIE/1.0</code> などと送っては、上のコードが false になる。そこで以下のような値を送り、Netscape のふりをする必要があった。
+        <pre><code translate=no>Mozilla/1.22 (compatible; MSIE 2.0; Windows 95)</code></pre>
+        <p>そうやって嘘を重ねた結果、今日に至る非常に長い UA 文字列が出来上がったのだ。
+        <p>しかし、今では機能に対する分岐は Feature Detection が基本になるため、UA の蓄積は一掃したい負債でもあった。そこで、今ではこのヘッダのエントロピーを下げていくための取り組みが始まっている。
+        <p>Safari の場合は Version の値などを固定していくことで、以降のバージョンで文字列の変化する部分を減らす &quot;Freezing User-Agent&quot; という取り組みが始まっている。もちろん、細かいバージョンが取れなくなると困るケースもあるが、大抵は特定バージョンのバグに起因する分岐であり、リリースサイクルが短くなったことでその影響も小さくなっている。
+        <p>他のブラウザも概ね同意しており、UA の代替としてもっと正確な情報を必要に応じて必要なだけ取る <code translate=no>Sec-CH-UA</code> を仕様化し、Chrome を筆頭に対応が進んでいる。これは、デフォルトのいくつか以外は勝手には送られず、またブラウザも絞った情報しか出さないといったことで、UA のようなことが起こらないようにしている。
+      </section>
+      <section>
+        <h2 id="その他の-api"><a href="#その他の-api">その他の API</a></h2>
+        <p>特に Fugu 以降に登場した、デバイスに接続する系の API は、そのデバイスの情報を取得することで、精度を高めることができてしまう。
+        <p>また、Audio/Video のようにコーデックの対応が OS ごとに異なるものや、Local Font Access のようにユーザのカスタマイズ結果が取得できるような場面も、対象となる。
+        <p>このように、Web の API が OS やデバイスの情報にアクセスする API を増やせば増やすほど、Web でできることが増える一方で、Fingerprinting のリスクが高まってしまうというトレードオフがあるのだ。
+        <p>基本的に標準化の段階では、Fingerprinting ベクターになるエントロピーの高い情報が取得できないかどうかは、必ずレビューされる。そして、取得がやむを得ない場合でも、例えばユーザに Prompt を表示して権限を取得するとか、情報の一部をマスキングするとか、さまざまな工夫がなされている。
+        <p>対応方法は API によってまちまちだが、もし標準化で提案された方法がリスクを下げきれていない場合は、その API を実装しないブラウザもある。
+        <p>デバイスに関わるような低レベル API の実装が普及しないのは、こういった背景もある�20/deprecation.html"
+    },
+    "headline": "3PCA 20 日目: 3rd Party Cookie Deprecation | blog.jxck.io",
+    "image": [
+      "https://www.jxck.io/assets/img/jxck.png",
+      "https://logo.jxck.io/jxck.1200x1200.png"
+    ],
+    "datePublished": "2023-12-20T00:00:00+09:00",
+    "dateModified": "2024-11-15T00:00:00+09:00",
+    "author": {
+      "@type": "Person",
+      "name": "Jxck",
+      "image": "https://blog.jxck.io/assets/img/jxck.png"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Jxck",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://logo.jxck.io/jxck.120x120.png",
+        "height": 120,
+        "width": 120
+      }
+    },
+    "description": "このエントリは、3rd Party Cookie Advent Calendar の 20 日目である。3rd Party Cookie のカレンダー | Advent Calendar 2023 - Qiitahttps://qiita.com/advent-calend..."
+  }
+  </script>
+
+  <title>3PCA 20 日目: 3rd Party Cookie Deprecation | blog.jxck.io</title>
+  <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/body.css?260310_182656>
+</head>
+<body>
+  <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/header.css?250125_013824>
+  <header>
+    <nav>
+      <ul>
+        <li><a href=https://blog.jxck.io      ><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/blog.svg?260908_142532   title=blog   alt="blog logo" class=logo></a>
+        <li><a href=/search                   ><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/search.svg?190421_130410 title=search alt=search></a>
+        <li><a href=.                         ><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/up.svg?160831_002319     title=up     alt="move to parent directory"></a>
+        <li><a href=/feeds/atom.xml           ><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/rss.svg?160227_124312    title=rss    alt="rss feed"></a>
+        <li><a href=https://jxck.io/humans.txt><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/humans.svg?160831_002319 title=humans alt=huamns.txt></a>
+        <li><a href=https://jxck.io           ><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/jxck.svg?260908_142532   title=jxck   alt="jxck logo" class=logo></a>
+      </ul>
+    </nav>
+  </header>
+
+  <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/markdown.css?260211_230947>
+  <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/main.css?250125_022018>
+  <main>
+    <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/info.css?250125_014517>
+    <dl class=info>
+      <div><dt>created_at</dt><dd><time class=created_at datetime=2023-12-20>2023-12-20</time></dd></div>
+      <div><dt>updated_at</dt><dd><time class=updated_at datetime=2024-11-15>2024-11-15</time></dd></div>
+      <div>
+        <dt>tags</dt>
+        <dd>
+          <nav class=tags>
+            <ul>
+              <li><a href="/tags#cookie">cookie</a>
+              <li><a href="/tags#3pca">3pca</a>
+            </ul>
+          </nav>
+        </dd>
+      </div>
+      <div>
+        <dt>toc</dt>
+        <dd>
+          <button popovertarget="toc">open</button>
+          <nav id=toc popover=manual>
+            <h2>ToC</h2>
+            <button popovertarget="toc" popovertargetaction="hide">❌</button>
+            <ol>
+              <li><a href="#intro">Intro</a>
+              <li><a href="#プライバシー事件の多発">プライバシー事件の多発</a>
+              <li><a href="#そして-deprecation-へ">そして Deprecation へ</a>
+              <li><a href="#web-史上最大の破壊的変更">Web 史上最大の破壊的変更</a>
+            </ol>
+          </nav>
+        </dd>
+      </div>
+    </dl>
+
+    <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/article.css?260211_230947>
+    <article>
+      <h1><a href="">3PCA 2わるかもしれないが、あえてこの内容を共有している。後からでも必ず送る。
+        <p>面倒な条件を色々とつけているので、納得できない人もいると思っている。だから、これを渡す主な目的は「<em>納得できないなら断って欲しい</em>」からだ。そのための判断基準になりそうなものは全部最初に渡し、それを踏まえて返答をもらっている。
+        <p>そして、セッションオーナーも、別の登壇者に依頼する際にこのドキュメントを共有してもらい、同じように確認してもらっている。
+        <p>固定情報はテンプレの部分もあるが、「なぜこのテーマを今やりたいのか」と「どういう議論が必要だと思って依頼をしているのか」の部分は全部違うので、セッションごとに作っている。
+        <p>一応「非公開」という前提で共有しているので、これだけ Sosuke に許可をとって公開しているが、これが全セッション分ある。もともと mozaic.fm の通常回への出演依頼に、同じ目的で送っていたため、俺からこのドキュメントをもらったことがある人は結構いると思う。
+      </section>
+      <section>
+        <h2 id="まとめ"><a href="#まとめ">まとめ</a></h2>
+        <p>発表形式を否定するような意図は一切ない。が、議論形式も楽しいので、もっと増えたら良いなとは思っている。
+        <p>あと、上に書いたのは筆者が勝手に「自分の聞きたい議論」を引き出すためにやっていることで、そうじゃないといけないとは全く思ってない。もっと自由でいいと思う。
+        <p>筆者の場合は、「議論以外の余計なことは一切しない」(グッズ作成やサイト作成、スポンサー集めやメディア連携 etc) ということで、他の作業を無くして 12 セッション 48 人のアレンジに集中していたが、それでも半年くらいはかかる。
+        <p>もっと効率の良いやり方もあるだろうし、気楽にやっても全然良いと思う。登壇者の公募形式も、うまくいく方法を誰かぜひ試してみてほしい。
+        <p>今回やって思ったのは、議論云々よりも、カンファレンスを開催すること自体の難易度が上がってしまったことだ。
+        <p>自分のように法人を設立したり、多人数コミュニティで行っていない、思いついたときに思いついたことを野良でやっているタイプの人間には、どんどん敷居が上がっている。問題は食事だけではない、耳を疑うような様々な問題を起こす参加者が、無視できないほど増えてきている。
+        <p>もし問題が起これば、会場を貸してくれている企業にも迷惑がかかるだろう。せっかく善意で貸してくれているのに、そこで問題が起こって、それが会場名付きでニュースにでもなれば申し訳が立たない。主催者コミュニティの中では、今後大きなカンファレンスをやるには、警備の依頼が必須になるかもしれないという話が出始めている。
+        <p>ただひたすら Web の議論をしたいだけなのに、警備計画書を作らないといけないなら、それはもう俺には対応しきれないし、したくもない。
+        <p>開催を諦めるか、完全招待制などで狭く開催するなど、身の振り方を考えないといけないだろう。それだって、まだ業界と繋がりの少ない人などをどうやって取りこぼさずに迎えるかなど、考えないといけないことは増える。
+        <p>なので、これを 1 つの区切りと感じ、自分がどうやってきたのかを残しておくことにした。
+        <p>このやり方が正しいとも全く思っていないし�           3rd Party Cookie のカレンダー | Advent Calendar 2023 - Qiita
+            <ul>
+              <li><a href="https://qiita.com/advent-calendar/2023/3rd-party-cookie" target=_blank>https://qiita.com/advent-calendar/2023/3rd-party-cookie</a>
+            </ul>
+          </li>
+        </ul>
+        <p>今日からいよいよ Privacy Sandbox の話に入っていく。
+      </section>
+      <section>
+        <h2 id="単に塞げば良いのか"><a href="#単に塞げば良いのか">単に塞げば良いのか?</a></h2>
+        <p>各ブラウザが「3rd Party Cookie をブロックしよう」と合意した。しかし、単に使えなくすればそれでいいのか? というと、実はそんなに簡単ではない。
+        <p>まず、何度も言っているように、「認証連携」やトラッキング問題とは関係のないポジティブなユースケースまで使えなくなることで、多くのサイトが壊れてしまう懸念がある。
+        <p>ITP によって壊れたサイトは多く存在したが、Chrome でしか動作しないサイトも多くあるため、次はそれらが壊れることになるだろう。シェアも異なるため、これまで軽微だった影響が無視できなくなることもある。
+        <p>次に、特にメディア系のサイトは、広告収入があることで無料で提供できているものが多い。トラッキングの精度が下がったり、コンバージョンがあってもそれを正確に測れなくなったりすることで、収入が減って運営できなくなる可能性もある。
+        <p>ビジネスが立ち行かなくなったサービス同士が結託し、メールアドレスをキーにユーザの情報を交換し合って紐付けるといったことを始めれば、それはもうブラウザ側からは関与や制限ができない。Cookie に依存していたからこそ、ブラウザがコントロールしていた頃と比べ、より野放しな悪い方向に向かってしまう可能性があるのだ。
+        <p>すると、何度も言っているように、「問題は Cookie そのものではなく、トラッキングをはじめとしたプライバシー」であることに立ち返ると、Cookie をブロックする一方で、「プライバシーの問題がなく、既存のユースケースを満たせる安全な API がブラウザに備わっていた方が良いのではないか?」という発想になる。
+      </section>
+      <section>
+        <h2 id="privacy-sandbox"><a href="#privacy-sandbox">Privacy Sandbox</a></h2>
+        <p>例えば、これまでは 3rd Party Cookie を使用して「ID xxxxxx の人が、この広告を見て、この商品を買った」という情報を正確に取得できていたものを、「この 1 ヶ月で、この広告を見て、この商品を買った人が、何人いる」まで集約された情報しか取得できなければ、プライバシーの問題はかなり解消でき、既存のユースケースを(完璧ではないまでも)満たせる可能性がある。
+        <p>このように、各ユースケースに対して、Cookie をブロックすると同時に対応する API を用意するというのが Privacy Sandbox の発想だ。これは HTML5、PWA、Fugu などと同じ「コンセプト」に近い枠組みの名前であり、以下のような API が提案されている。
+        <ul>
+          <li>Protected Audience API
+          <li>Fenced Frame
+          <li>Attribution Reporting API
+          <li>Topics API
+          <li>Private State Token
+          <li>Related Website Sets
+          <li>FedCM
+          <li>Storage Access API
+          <li>CHIPS
+          <li>etc
+        </ul>
+        <p>基本的に、どの API もかなり難しい。そして、明確な用途があるため、そのユースケースを持たなければ、一生縁のない API がほとんどだ。特に広告関連の人でもなければ、全部を知っておく�      <p>通常使える JS API が使えないどころか、Window 側が共通してアクセスできるサイズまで制限されているのは、全てそこを使って境界を跨いだ情報共有ができないようにするためだ。
+          <p>そして、<code translate=no>&lt;iframe&gt;</code> ではなく <code translate=no>&lt;fencedframe&gt;</code> の利用を強制するために、<code translate=no>runAdAuction</code> の結果は URL ではなく URN を返す。これで <code translate=no>&lt;fencedframe&gt;</code> を使わなければ表示できなくしているのだ。
+          <pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0" data-code="html"><code translate="no"><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;</span><span style="--shiki-light:#B31D28;--shiki-light-font-style:italic;--shiki-dark:#FDAEB7;--shiki-dark-font-style:italic">fencedframe</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> src</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"urn:uuid:c36973b5-e5d9-de59-e4c4-364f137b3c7a"</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> mode</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"opaque-ads"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">>&#x3C;/</span><span style="--shiki-light:#B31D28;--shiki-light-font-style:italic;--shiki-dark:#FDAEB7;--shiki-dark-font-style:italic">fencedframe</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">></span></span></code></pre>
+          <p><code translate=no>&lt;fencedframe&gt;</code> は、<code translate=no>&lt;iframe&gt;</code> の Sandboxed などと異なり、新しい HTML として定義されているのは、もはや目的が <code translate=no>&lt;iframe&gt;</code> のような汎用埋め込みとは異なるからだ。
+        </section>
+        <section>
+          <h3 id="trusted-execution-environment-tee"><a href="#trusted-execution-environment-tee">Trusted Execution Environment (TEE)</a></h3>
+          <p>デバイス上でオークションを走らせるのは良いとしても、そこで提供できる入札に必要な情報が、<code translate=no>joinAdInterestGroup()</code> でしか渡せないと、入札はかなり難しくなる。
+          <p>例えば、広告主が予算を在庫として設定し、それが尽きるまでは表示したいといった、リアルタイムな情報が提供できなくなるのだ。
+          <p>そこで、サーバ側でリアルタイムにその情報を提供できるようにするのだが、ここで使われるのが TEE だ。
+          <p>TEE はざっくり言うと、事前に定義した処理が、確実に動いており、誰もそれを誤魔化したり、情報を抜いたりできない環境だ。
+          <p>広告主は、許されたハンドラの実装などはできるが、それ以外は中で何が起こっているのかを盗み見ることができないため、プライバシーが保たれる。
+          <p>現状、TEE は AWS しかサポートされていないため、これを行うには AWS 環境が必要になる。将来的には GCP や自前環境もサポートされるらしいが、どうなるのか今のところわからない。
+        </section>
+      </section>
+      <section>
+        <h2 id="なぜリタゲの-api-があるのか"><a href="#なぜリタゲの-api-があるのか">なぜリタゲの API があるのか</a></h2>
+        <p>そもそも「トラッキング」が問題で 3rd Party Cookie をなくすのに、その代表格だったリタゲのための API がなぜあるのかは、Privacy Sandbox ができた背景のところで説明した通りだ。
+        <p>無くなるユースケースはとりあえずカバーし�<meta name=theme-color         content=#000000>
+
+  <meta property=og:type         content=article>
+  <meta property=og:url          content=https://blog.jxck.io/entries/2023-12-31/end-of-2023.html>
+  <meta property=og:title        content="2023 年を振り返る | blog.jxck.io">
+  <meta property=og:site_name    content=blog.jxck.io>
+  <meta property=og:description  content="例年通り 2023 年を振り返る。">
+  <meta property=og:image        content=https://blog.jxck.io/assets/img/jxck.600x600.png>
+
+  <meta name="Hatena::Bookmark" content="nocomment">
+  <link rel="author" href="http://www.hatena.ne.jp/Jxck/" />
+
+
+  <script type=application/ld+json>
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "mainEntityOfPage":{
+      "@type":"WebPage",
+      "@id":"https://blog.jxck.io/entries/2023-12-31/end-of-2023.html"
+    },
+    "headline": "2023 年を振り返る | blog.jxck.io",
+    "image": [
+      "https://www.jxck.io/assets/img/jxck.png",
+      "https://logo.jxck.io/jxck.1200x1200.png"
+    ],
+    "datePublished": "2023-12-31T00:00:00+09:00",
+    "dateModified": "2026-07-04T00:00:00+09:00",
+    "author": {
+      "@type": "Person",
+      "name": "Jxck",
+      "image": "https://blog.jxck.io/assets/img/jxck.png"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Jxck",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://logo.jxck.io/jxck.120x120.png",
+        "height": 120,
+        "width": 120
+      }
+    },
+    "description": "例年通り 2023 年を振り返る。"
+  }
+  </script>
+
+  <title>2023 年を振り返る | blog.jxck.io</title>
+  <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/body.css?260310_182656>
+</head>
+<body>
+  <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/header.css?250125_013824>
+  <header>
+    <nav>
+      <ul>
+        <li><a href=https://blog.jxck.io      ><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/blog.svg?260908_142532   title=blog   alt="blog logo" class=logo></a>
+        <li><a href=/search                   ><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/search.svg?190421_130410 title=search alt=search></a>
+        <li><a href=.                         ><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/up.svg?160831_002319     title=up     alt="move to parent directory"></a>
+        <li><a href=/feeds/atom.xml           ><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/rss.svg?160227_124312    title=rss    alt="rss feed"></a>
+        <li><a href=https://jxck.io/humans.txt><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/humans.svg?160831_002319 title=humans alt=huamns.txt></a>
+        <li><a href=https://jxck.io           ><img width=30 height=30 loading=eager src=https://www.jxck.io/assets/img/jxck.svg?260908_142532   title=jxck   alt="jxck logo" class=logo></a>
+      </ul>
+    </nav>
+  </header>
+
+  <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/markdown.css?260211_230947>
+  <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/main.css?250125_022018>
+  <main>
+    <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/info.css?250125_014517>
+    <dl class=info>
+      <div><dt>created_at</dt><dd><time class=created_at datetime=2023-12-31>2023-12-31</time></dd></div>
+      <div><dt>updated_at</dt><dd><time class=updated_at datetime=2026-07-04>2026-07-04</time></dd></div>
+      <div>
+        <dt>tags</dt>
+        <dd>
+          <nav class=tags>
+            <ul>
+              <li><a href="/tags#blog">blog</a>
+            </ul>
+          </nav>
+        </dd>
+      </div>
+      <div>
+        <dt>toc</dt>
+        <dd>
+          <button popovertarget="toc">open</button>
+          <nav id=toc popover=manual>
+            <h2>ToC</h2>
+            <button popovertarget="toc" popovertargetaction="hide">❌</button <p>この試験は、「去年の Web にはどんな変化があったか」「どんな新しい技術が出てきたか」などを、試験形式で振り返るコンテンツを作ってみたことに端を発している。
+        <p>2022 年はこれを狭い範囲で実施したが、思った以上に評判が良かったため、2023 年は受験者を一般募集してみることにした。
+        <p>試験形式であるため点数は出るが、目的は「今年はこんなことがあった」を振り返ることや、「こんなことがあったのは知らなかった」という取りこぼしに気づく機会になることである。
+      </section>
+      <section>
+        <h2 id="解答用紙想定解答"><a href="#解答用紙想定解答">解答用紙/想定解答</a></h2>
+        <ul>
+          <li>
+            [解答用紙]: Web 技術年末試験 2023
+            <ul>
+              <li><a href="https://docs.google.com/document/d/1jdN0NsM-PAnYRlWTioLFGB7-szx4pF-h-Z87_jzcyF8/edit" target=_blank>https://docs.google.com/document/d/1jdN0NsM-PAnYRlWTioLFGB7-szx4pF-h-Z87_jzcyF8/edit</a>
+            </ul>
+          </li>
+          <li>
+            [想定解答]: Web 技術年末試験 2023
+            <ul>
+              <li><a href="https://docs.google.com/document/d/10TcKFuIEuUjs5olFGZO0XGANlSpQfRBztQFuvrdcJx0/edit" target=_blank>https://docs.google.com/document/d/10TcKFuIEuUjs5olFGZO0XGANlSpQfRBztQFuvrdcJx0/edit</a>
+            </ul>
+          </li>
+        </ul>
+      </section>
+      <section>
+        <h2 id="試験形式"><a href="#試験形式">試験形式</a></h2>
+        <p>いわゆる、学校で受けるような定期試験に似た形式で実施した。
+        <ul>
+          <li>範囲: 2023 年の Web 技術の変化、トレンド、重要トピックなど
+          <li>方式: 選択、記述、コーディング
+          <li>時間: 60 分
+          <li>点数: 100 点満点
+          <li>
+            その他
+            <ul>
+              <li>何を調べても良い(検索、AI など)
+              <li>Google Docs で行うため、Google アカウントが必要
+            </ul>
+          </li>
+        </ul>
+        <p>2022 年の過去問は以下にある。
+        <ul>
+          <li><a href="https://docs.google.com/document/d/1AP5ZcM-yr3Yfoe6d-Va4oF6bsx7YKh39e_pGr_QUY5A/edit" target=_blank>Web 技術年末試験 2022</a>
+        </ul>
+      </section>
+      <section>
+        <h2 id="オンライン試験"><a href="#オンライン試験">オンライン試験</a></h2>
+        <p>オンライン試験は、60 分の時間制限で実施し、終了後に問題の解説を行い、後日採点結果を通知した。
+        <ul>
+          <li>
+            Web 技術年末試験 2023 - connpass
+            <ul>
+              <li><a href="https://web-study.connpass.com/event/308040/" target=_blank>https://web-study.connpass.com/event/308040/</a>
+            </ul>
+          </li>
+        </ul>
+        <p>予想よりも多く 66 人の受験者が参加登録し、Meet には 37 人が出席、そのうち提出したのは 33 人だった。
+        <p>事前に N &gt; 10 の場合にのみ平均と中央値を公表するとしていたため、以下の通り公開する。
+        <ul>
+          <li>採点数: <em>33</em> 人
+          <li>平均点: <em>51</em> 点
+          <li>中央値: <em>49</em> 点
+        </ul>
+        <p>作問は、ただただマニアックな問題を出して誰も点が取れないのでは、実施する意味がない。
+        <p>ある程度歯応えがありつつ、全く無理ではない問題として、平均点 50 点を狙って作ったが、その目標自体は達成できたと思う。
+      </section>
+      <section>
+        <h2 id="問題解説"><a href="#問題解説">問題解説</a></h2>
+        <section>
+          <h3 id="大問-1"><a href="#大問-1">大問 1</a></h3>
+          <p>Baseline は、今後の Web 開発の指標の 1 つとして採用されることが期待される概念である�s によるイベントの Promise 化</a></h1>
+      <section>
+        <h2 id="intro"><a href="#intro">Intro</a></h2>
+        <p><code translate=no>Promise.withResolvers()</code> は、Stage 4 であり ES2024 の候補となった。
+        <p>すでにブラウザでの実装も進んでいるため、その活用方法を解説する。
+      </section>
+      <section>
+        <h2 id="イベントの-promise-化"><a href="#イベントの-promise-化">イベントの Promise 化</a></h2>
+        <p>JS では、非同期処理 API は長らくイベントリスナベースで定義され、それを組み合わせるフロー制御で処理されてきた。
+        <p>しかし、Promise が定義されて以降は、標準 API も Promise を返すようになり、<code translate=no>async</code>/<code translate=no>await</code> によって処理されるのが一般的になってきた。
+        <p>結果、イベントリスナベースの API を Promise 化するような場面も増えた。
+        <p>例えば以下のようなものだ。
+        <link rel=stylesheet property=stylesheet type=text/css href="https://www.jxck.io/assets/css/pre.css?260310_182656">
+        <pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0" data-code="js"><code translate="no"><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">async</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> function</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> request</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">() {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">  return</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> new</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> Promise</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">((</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">resolve</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">reject</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    document.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">querySelector</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"button"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">).</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">addEventListener</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"click"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">async</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> () </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">      try</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> res</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> await</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> fetch</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"/"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></slt" target=_blank>https://developer.chrome.com/blog/referrer-policy-new-chrome-default</a>
+            </ul>
+          </li>
+        </ul>
+        <p>したがって、多くのサイトにとっては、このデフォルトの値が十分にバランスが取れ、互換性の面でも問題を起こしにくい値となっていることがわかる。
+        <p>その上で、もし「Origin であっても外部に漏洩させたくない」という、企業内サイトなどであれば、選択すべきは <code translate=no>no-referrer</code> ではなく <code translate=no>same-origin</code> と考えるべきだろう。これであれば、外に情報は出ず、内部でのリクエストはきっちりと出自の確認ができる。Origin も <code translate=no>null</code> にはならない。
+        <p>まとめると、2 択だ。
+        <ol>
+          <li>外部に Origin が送られるのは許容するなら <code translate=no>strict-origin-when-cross-origin</code>
+          <li>外部に Origin が送られるのも許容できないなら <code translate=no>same-origin</code>
+        </ol>
+        <p>他のディレクティブは互換性などのために仕様に起こされているだけで、「Referer が Path ごと送られることに依存し、それをチェックする実装」でも残ってない限り、特に明示する理由はないだろう。
+        <p>また、1 はモダンブラウザでならデフォルトだ。Private Gist や Google Docs など「URL を知っている人のみアクセス可能」のアクセス制御も、多くは <code translate=no>strict-origin-when-cross-origin</code> を使っている。
+        <p>デフォルトではないブラウザが意識されるケースのために、明示するプラクティスもまだ残っているが、IE はどちらにせよ <code translate=no>Referrer-Policy</code> 自体に対応していない。<code translate=no>Referrer-Policy</code> に対応したモダンブラウザでかつ、デフォルトが <code translate=no>no-referrer-when-downgrade</code> だったくらい古いバージョンのために明示したところで、そうしたブラウザの利用自体がリスクであるため、今日において <code translate=no>strict-origin-when-cross-origin</code> の明示が必須だとは筆者は考えてない。
+        <p>(なお、QPACK の static table にも無いので、QUIC でもそのまま 48 byte の追加データになる)
+      </section>
+      <section>
+        <h2 id="outro"><a href="#outro">Outro</a></h2>
+        <p>Referer や Origin は、その歴史的な経緯も、重要度も、時代に応じたセキュリティやプライバシーの扱いも含め、Web プラットフォームにとって非常に重要な要素だ。
+        <p>だからこそ、Web プラットフォームは長い時間をかけて、互換性、実装差異、リアルワールドでの使われ方、最新のプラクティスなどを踏まえ、仕様を整備し、それを「ブラウザのデフォルト」にし、適切な追加仕様を策定してきた。
+        <p>そこをすっ飛ばして「とにかく Referer は送らないのが安全だから、<code translate=no>no-referrer</code> がベストプラクティスだ」と考えるのは、こうした背景が分かっていない典型的な勘違いであると筆者は考えている。
+        <p>しかし、セキュリティ専門家による記事の推奨を見ると、おそらく今回のような内容と違い「<code translate=no>no-referrer</code> を設定すべき」と書かれているものも多いだろう。
+        <p>筆者はセキュリティ専門家ではないので、判断は各自に委ねたい。
+      </section>
+      <section>
+        <h2 id="ack"><a href="#ack">Ack</a></h2>
+        <p>この記事は <a href="https://twitter.com/shhnjk" target=_blank>@shhnjk</a> さんにレビューしていただきました。ありがとうございまし�、終わってしまう可能性すらある。Web ほど大きなプラットフォームは簡単には終わらないと思うかもしれないが、おそらくそんなことはない。使われなければ、案外簡単に終わるものだ。
+        <p>「Web は誰のものでもない」は本来真実なのだが、Google だけが段違いのリソースをそこに投入しているために、一般人に「Google が牛耳っている」と思われてしまう。時には Google の中からもそう勘違いする人間が出てしまうこともある。したがって、均衡を保つために Google は他よりも気を使わざるをえない。自分が 4 人チームに所属し、他の 3 人よりも数倍の作業量をこなす状態でも、独立せずにチームでうまくやっていく状態を考えてみれば、大変さがわかると思う。
+        <p>Firefox とライセンスを結ぶのは、確かに Google 検索を使うユーザを増やすというビジネス的な目的もあるかもしれない。しかしビジネスの合理性だけを考えるなら、ライセンスを切って Firefox を潰し、Chrome のシェアを広げた方が話が早い。そうしないのは、均衡を保つために買い支えているというニュアンスが、実際のところ強いだろうと筆者は考えている。
+        <p>標準についてもそうだ。Chromium は Google がメインでメンテナンスしているが、立ち位置としては OSS だ。そして、そこに新しい機能を実装するには、必ずその機能を先んじて標準化することになっている。標準化は IETF であれ、W3C であれ、TC39 であれ合議制だ。そこには、各ブラウザベンダが集まり会議をし、時にはなんらかの合意を取る。Chrome がどんなにリソースを投入していても、比例代表制になるわけではない。TC39 の「最低 2 つの実装」を要件とする場合も、V8 はあくまで一票でしかない。他のエンジンが、合意しつつも実装する余裕がなければ、Chromium の人間か Igalia に頼んで、パッチを提供してもらうことも珍しくない。
+        <p>実装にあたっても、Chrome は必ず Safari と Firefox の Standard Position を聞きにいかないといけない。逆は行われてない。そして、Chrome が長大なプロセスをかけて整備した提案やコードも、Safari や Firefox の人間の必ずしも納得できない説明で Deny されることもある。この意思決定に「Google からのライセンス料」の話など持ち出されても、「だったらもう少し忖度してあげて欲しいわ w」とすら思うほど、容赦ない。Private Relay や Passkey のような重要な機能を相談もなく出して、標準化は後から行う Apple の方が、好き勝手やっているように見えるときだって少なくない。
+        <p>まあ、Chromium にもたまに怪しいプロセスを押し通そうとする不届きものがいるが、基本はルールに則って進められる。Chrome がやりたいことが、そのままできることばかりではない。このプロセスを知っていてなお「Chrome が好き勝手やっている」と思うのは、やはりかけているリソースが多く、作業量と成果が他のベンダと比べて段違いなだけなことがほとんどで、その結果しか見えていないからだろう。
+        <p>それだけ、エンジンの実装が複数あり、議論と合意形成が成立し、その多様性はありながら互換性は保たれている、という状態を維持するのは非常に大変かつ重要なのだ。それは Chrome にとっても、他のブラウザベンダにとっても同じだ。
+      </section>
+      <section>
+        <h2 id="均衡の崩れ"><a href="#均衡の崩れ">均衡の崩れ</a></h2>
+        <p>筆者はずっと�/code> の使い所</a></h2>
+        <p>さて、一通り確認したところで使い方を確認していこう。
+        <p>例えば、規約を表示してそこへの同意を取得するなどだ。閉じる際にその結果を <code translate=no>returnValue</code> で取得して処理を分岐することになるだろう。
+        <p>使い分けは以下のようになる。
+        <ul>
+          <li>ユーザをブロックして、処理が終わらない限り先には進めない =&gt; Modal Dialog
+          <li>ユーザをブロックはしない、しかし、どこかで処理は求めたい =&gt; non-Modal Dialog
+        </ul>
+        <p>例えば、ログインしないと先に進めないなら、Modal Dialog にログインフォームが入るかもしれない。
+        <p>でも Cookie への同意バナーを画面の右下に出すのであれば、non-Modal になるだろう。
+        <p>このように、インタラクションを求めるのが <code translate=no>role=dialog</code> である <code translate=no>&lt;dialog&gt;</code> の用途だ。「ユーザに対して何かインタラクションを求めている」ことが伝わり、「そのインタラクションが終わったら閉じる」。
+        <p>逆に「ユーザにインタラクションを求める Modal Dialog UI」を <code translate=no>&lt;dialog&gt;</code> を使わずに実装するのも、今後は望ましくないと言えるだろう。フォーカス管理も、<code translate=no>inert</code> も、CloseWatcher も、ユーザランドで完璧に実装するのが難しい機能で、下手に JS を捏ねてそれっぽい挙動をでっちあげても、どこかに歪みが出て、全体では不具合を多く生む。
+        <p>特に、支援技術の利用者を想定するならば以下のようなものだ。
+        <ul>
+          <li>そもそも Dialog が開いていることに気づけない
+          <li>Modal が開いて、他の操作ができなくなったが、何が起こったのかわからない
+          <li>操作できないはずのところにフォーカスが飛んで想定外の操作をしてしまう
+          <li>ESC が奪われて、意図していた操作ができなくなる
+          <li>開いて閉じたらフォーカスが迷子になる
+        </ul>
+        <p>これらは <code translate=no>&lt;dialog&gt;</code> を適切に使えば、支援技術には <code translate=no>role=dialog</code> や <code translate=no>aria-modal=true</code> なものが開いたことが適切に伝わり、プラットフォームの支援を受けた快適な操作が実現できる。
+        <p>多くのサイトがライブラリなどを用いて自前で実装しており、そうしたライブラリを剥がすのには時間がかかることを考えると、移行を視野に入れた計画を立てる良いタイミングだと言えそうだ。
+      </section>
+      <section>
+        <h2 id="dialog-ではないケース"><a href="#dialog-ではないケース"><code translate=no>&lt;dialog&gt;</code> ではないケース</a></h2>
+        <p>もし単に「変更が保存されました」や、「お知らせが来ています」といった通知を目的とするのであれば、それは <code translate=no>&lt;dialog&gt;</code> で実装するべきものではないだろう。Top Layer に表示できるからといって、「浮かび上がる系の UI」全てに <code translate=no>&lt;dialog&gt;</code> を使うのは適切ではない。その点で <code translate=no>&lt;dialog&gt;</code> の用途は限られていると言える。
+        <p>とはいえ、せっかく Top Layer, CloseWatcher, inert, backdrop などのプリミティブを整備したのに、これを狭い用途のみに限定するのは勿体ない。
+        <p>そこで、こうしたインフラを共有し、より汎用的な UI を実現するために並行して策定されたのが、Popover だ。
+   #E1E4E8">  }</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+        <p>これで、要素のスタイルが計算される前の値を、明示的に示すことができるようになった。
+      </section>
+      <section>
+        <h2 id="overlay"><a href="#overlay">Overlay</a></h2>
+        <p>ここまでで、<code translate=no>&lt;dialog&gt;</code> を表示する際の <code translate=no>opacity</code> と <code translate=no>display</code> はアニメーションすることができた。しかし、これでは「要素がいつ Top Layer から消えるのか」は特に制御していない。
+        <p>では、前述のアニメーションの中で Top Layer にいつ表示されているのかを見てみると、以下のようになる。
+        <ul>
+          <li>Show: Top Layer に追加され、同時にトランジションが行われ徐々に表示される。
+          <li>Close: Top Layer から除去され、同時にトランジションが行われ徐々に非表示になる。
+        </ul>
+        <p>これは内部的に「Top Layer に表示されている」という状態があり、それが先ほどの display のように、離散値としてアニメーションしているからだ。ところが、特に Close する際のアニメーションは、<code translate=no>opacity</code> のトランジションが終わってから Top Layer から消えて欲しい場合が多い。
+        <p>そこで、同じように <code translate=no>allow-discrete</code> を設定したいわけだが、そもそも「Top Layer に表示されるかどうか」を制御する CSS のプロパティ自体は存在しない。そこで策定されたのが <code translate=no>overlay</code> だ。
+        <p><code translate=no>overlay</code> には Top Layer に表示されている場合を示す <code translate=no>auto</code> と、そうではない <code translate=no>none</code> がある。しかし、この値は CSS で明示的に指定できるわけではなく、ブラウザが内部的に設定しており、<code translate=no>show()</code> などの裏で自動的に設定されるのだ。
+        <p>しかし、このプロパティを <code translate=no>transition</code> に指定することは可能だ。<code translate=no>allow-discrete</code> を合わせて指定すれば、ブラウザが内部でこの離散値のトグルをするタイミングを制御できる。
+        <pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0" data-code="css"><code translate="no"><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">.fade-out</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">  opacity</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">  display</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">none</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">  transition</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: opacity </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">s</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">              overlay</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 1</span><sp<a href="">Dialog と Popover #8</a></h1>
+      <section>
+        <h2 id="intro"><a href="#intro">Intro</a></h2>
+        <p>ここまで解説した仕様を踏まえ、いくつかの代表的なユースケースの実装について考えていく。
+        <p>あくまで仕様の組み合わせ方についての解説であり、実装そのものの推奨ではない。
+        <p><strong>また、ここで紹介する仕様はまだ変更の可能性があり、かつ実装も揃っていないものがある点に注意</strong>
+      </section>
+      <section>
+        <h2 id="cookie-バナー"><a href="#cookie-バナー">Cookie バナー</a></h2>
+        <p>次は、「Cookie 利用への同意」、いわゆる Cookie バナーの UI について考えてみる。想定するのは以下のようなものだ。
+        <p>
+          <img loading=lazy decoding=async src=./cookie-banner-dialog.drawio.svg?241011_155720 alt="画面の右下に表示される Cookie への同意 UI" width=600 height=600>
+        </p>
+        <p>前回の規約への同意と異なり、このバナーは画面表示時から右下に表示され、同意か拒否を選択するまで表示し続ける。つまり、表示中は他の操作をブロックしたりはしない。
+        <p>つまり Dialog ではあるが Modal ではないため、<code translate=no>show()</code> する前提で実装を考えていく。
+        <section>
+          <h3 id="html"><a href="#html">HTML</a></h3>
+          <p>HTML の注意点は、前回の規約と大きくは変わらない。
+          <p>まず、最初から表示しておくために <code translate=no>open</code> 属性を付与しておく。
+          <link rel=stylesheet property=stylesheet type=text/css href="https://www.jxck.io/assets/css/pre.css?260310_182656">
+          <pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0" data-code="html"><code translate="no"><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">dialog</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> open</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">></span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;/</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">dialog</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">></span></span></code></pre>
+          <p>コントローラとしてはボタンが 2 つあり、ここに value を設定しておく。
+          <pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0" data-code="html"><code translate="no"><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&#x3C;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">form</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> method</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"dialog"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">></span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  &#x3C;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">button</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> type</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"submit"</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> value</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"reject"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">>拒否する  <h2 id="勉強会"><a href="#勉強会">勉強会</a></h2>
+        <p>今年は、いわゆる勉強会は開催しなかった。
+        <p>これは、WDC にフォーカスしたのもあるが、勉強会事情の変化もあるのが正直なところだ。
+        <p>近年は、参加者の質がかなり変わり、個人が手弁当で開催する勉強会の負荷が、非常に上がっている。
+        <p>これをどうしていくか(完全招待制開催も含め)、来年の課題として考えたい。
+      </section>
+      <section>
+        <h2 id="web-技術年末試験"><a href="#web-技術年末試験">Web 技術年末試験</a></h2>
+        <p>Web に関する 1 年の動向を試験形式で振り返る、年末試験を実施した。
+        <ul>
+          <li>
+            Web 技術年末試験 2023 講評 #web_exam2023 | blog.jxck.io
+            <ul>
+              <li><a href="https://blog.jxck.io/entries/2024-01-23/web-exam-2023.html">https://blog.jxck.io/entries/2024-01-23/web-exam-2023.html</a>
+            </ul>
+          </li>
+        </ul>
+        <p>オンライン受験は、筆者が採点して返す形でイベントを立てたが、30~40 人くらいの参加があったと思う。
+        <p>点数を競うというよりも、「知らなかったことを知る」という目的で、それなりに好評だったため、来年も実施予定だ。
+        <p>2025 年 1 月開催の試験は、以下で募集している。
+        <ul>
+          <li>
+            Web 技術年末試験 2024 - connpass
+            <ul>
+              <li><a href="https://web-study.connpass.com/event/339304/" target=_blank>https://web-study.connpass.com/event/339304/</a>
+            </ul>
+          </li>
+        </ul>
+      </section>
+      <section>
+        <h2 id="執筆"><a href="#執筆">執筆</a></h2>
+        <p>今年は <a href="https://zenn.dev/jxck/articles/web-anatomia-concepts" target=_blank>Web 技術解体新書</a> の第三章として、Cookie の話を出す予定だった。
+        <p>しかし、RFC6265bis も 3rd Party Cookie Deprecation も進捗がなかったため、内容も確定できず、出しあぐねている。
+        <p>来年、もう少し進捗があれば、すぐにでも出せるように仕上げていきたい。
+      </section>
+      <section>
+        <h2 id="副業"><a href="#副業">副業</a></h2>
+        <p>某社で Web 開発アドバイザーの副業を始めさせてもらった。
+        <p>主に Web 標準周りの実装方針の相談や、仕様関連の調査を依頼に応じて実施している。
+        <p>副業によって、他社の現場がどのような課題/問題を抱えているのかを知ることができるため、フィールドワークとしても非常に得るものが多い。
+        <p>もう少し色々な現場を見てみたいと思っているので、こうした案件で何か手伝えることがあれば、ぜひ連絡してもらえればと思う。
+      </section>
+      <section>
+        <h2 id="outro"><a href="#outro">Outro</a></h2>
+        <p>去年、3rd Party Cookie のアドベントカレンダーを実施してから 1 年。まだ終わっていないとは思わなかった。
+        <p>その一方で、ブラウザベンダへの政治的な圧力もいくつかあり、技術以外の部分で Web に大きな変化がもたらされている。
+        <p>大きな動き自体があったわけではないが、これからの「激動」のトリガーとなりうる火種が、ちらほら見える年だったと思う。
+        <p>個人的には、いろいろとやりたいことが実現でき、挑戦的にも良い成果に繋げられた 1 年になったと思う。
+        <p>来年は、より書籍執筆にフォーカスする年にし、細かくも早めに成果を出していきたい。
+        <p>2025 年も引き続き、よろしくお願いします。
+        <p>Jxck
+      </se。という予想を覆し、「<strong>だから今まで通り Settings を使う</strong>」というものだった。
+        <p>最初から Prompt を出す気などなかったのか、それとも 4 択を厳選し迷った上で右下を選択し、であれば Settings と変わらないとして決定したのかはわからない。
+        <p>今回の発表に付随する細かい話はまだ出てきていないのでわからないが、額面通り受け取るのなら、Chrome は何も変わらないことになる。
+      </section>
+      <section>
+        <h2 id="cma-の反応"><a href="#cma-の反応">CMA の反応</a></h2>
+        <p>前回は「方針転換」だったが、それでも W3C や Mozilla などから遺憾の意がブログで表明された。今回は完全に終わるという方針と見て取れるため、そのような反応がまた来るだろうことは予想される。
+        <p>しかし、この発表に対して最も重要になるのは CMA の反応だ。
+        <p>ここまでも解説してきたように、Google はこれらの変更を単独で決定しているわけではなく、CMA とのコミットメントに沿って作業を進めてきた。
+        <p>今回の変更についても、CMA が知らないうちに勝手に発表したというものではないだろう。
+        <p>CMA の立場としては、ざっくり 2 つの観点が重要になるはずだ。
+        <ol>
+          <li>Chrome が 3PCD を終わらせると、1st Party Data でパーソナライズする時代になる。その時、世界で最も 1st Party Data を持つ Google が他社より有利になる。
+          <li>そこで 3PCD の前に、公平に使える代替手段(Privacy Sandbox)を用意させたいが、それが Google に有利なものにならないようにしたい。
+        </ol>
+        <p>今回の決定であれば、少なくともシェアが最も多い Chrome 上では、3PC を用いたトラッキングその他がこれまで通り可能になるため、広告事業へのネガティブインパクトは無いことになる。
+        <p>しかし、本当に CMA はそれで良いのだろうか?
+        <p>前回と異なり、CMA からのアップデートはまだ何も出ていない。
+        <ul>
+          <li>
+            Investigation into Google&apos;s &apos;Privacy Sandbox&apos; browser changes - GOV.UK
+            <ul>
+              <li><a href="https://www.gov.uk/cma-cases/investigation-into-googles-privacy-sandbox-browser-changes" target=_blank>https://www.gov.uk/cma-cases/investigation-into-googles-privacy-sandbox-browser-changes</a>
+            </ul>
+          </li>
+        </ul>
+        <p>予定通り四半期ごとのレポートを出すのであれば、2025Q1 のレポートがもうすぐ来るはずなので、それを待つしかない。
+        <p>仮に「公正な競争」を主目的とする CMA はよくても、他の問題は無いのだろうか?
+      </section>
+      <section>
+        <h2 id="ブラウザのフェアネス"><a href="#ブラウザのフェアネス">ブラウザのフェアネス</a></h2>
+        <p>Safari/Firefox は既に 3PCD を終えた状態だ。
+        <p>3PC が無いと広告収益が落ちるとされている中、Safari / Firefox ではトラッキングができないが、Chrome ではできる。
+        <p>となれば、例えば「この記事は Chrome でしかアクセスできません」といった排他的な実装が、広告収益で運営されているメディアによって実装される可能性は否定できない。
+        <p>また、3PCD に巻き込まれたポジティブなユースケースとしての認証連携についても、3PC を用いるものは他のブラウザで壊れるが、Chrome ではそのまま動き続けるといったことになる。広告を使っていないサイトですら、「Chrome でしか動かない」を加速するモチベーションになり得てしまうだろう。
+        <p>既に��ように扱われるが、その根拠はよくわからない。実施すれば確実に安全になるとわかっていることは、OS ベンダがセキュリティアップデートとして配信してくれている。その更新を怠らなければ、メジャーな OS は安全だと言って良いだろう。その対策ソフトの会社が、OS を提供しているベンダ(つまり MS や Apple や Google)が有する世界最高レベルのセキュリティチームよりも、早く動向を把握し対策をリリースしたり、取りこぼしている致命的な欠陥を把握しているのであれば別だが、筆者にはそうは思えない。
+          <p>その安全を脅かすのは、基本的にはユーザだ。怪しいサイトを見て、怪しいバイナリをダウンロードし、OS の警告を全部無視してインストールしてしまった時点で、どんなソフトを入れていても救える保証もない。例えば Winny が流行っていたような時代は救われた人もいるかもしれないが、何かそういうことをしたいなら、PC を分けてやる方がいいだろう。
+          <p>そうしたユーザを守る意味では、iPhone を使うというのはあるかもしれない。Android や PC と異なり、iPhone は現状アプリのインストールが App Store に限定されており、全てのアプリは審査を通っている。仮に問題のあるアプリがあれば、Apple 側でも対応が可能なため、この手の攻撃にはかなり強い。もちろん、何も問題がないとは言わないが、一般ユーザが安心して使う Walled Garden なプラットフォームとしては、ウイルス対策ソフトを入れた Windows PC よりは、安全が確保しやすいだろう。
+          <p>しかし、それも囲い込みとみなされ、独占禁止の観点から緩和され、今後は Android のようにサイドローディング可能になるため、今だけの話になるかもしれない。iPhone にもウイルス対策ソフトが推奨されるような世界になれば、この話はなかったことになる。
+        </section>
+      </section>
+      <section>
+        <h2 id="サービスが取り得る対策"><a href="#サービスが取り得る対策">サービスが取り得る対策</a></h2>
+        <p>今回発覚した金融サービスの認証機構の脆弱性は、実装不備によるものが多かったようだ。単に二段階認証を提供したというだけでなく、その二段階目が安全であることはユーザの資産を守るうえでの責任と言えるだろう。
+        <p>最近では、金融機関が「FIDO 認証用アプリ」として、専用のアプリをインストールさせることが多くなった。実装方法は多々あるが、ログイン時にアプリ側に通知が送られタップするものや、表示されたコードを入力するものなど、バリエーションは多い。
+        <p>実はバリエーションが多いため、一概にそれを入れていれば安全かどうかは、判断が難しいところもある。例えば表示されるコードを入力する方式は、前述の Proxy 型のフィッシングサイトでは対応できない可能性もある。90 通りの画像のように、エントロピーが低くリトライ制限がなければ意味がない。
+        <p>2 要素の理想は、「秘密鍵」を生成し対応する公開鍵をサービスに登録して、公開鍵方式の認証を追加することだ。「記憶」によるパスワードに追加して、秘密鍵の「所有」を要素として追加できる。いわゆる FIDO の方式だ。
+        <p>ただし、それを自前で実装すると、鍵の保管場所が問題になる。そこで FIDO に準拠した API をプラットフォームが提供し、それを用いて OS 内の安全な場所に鍵を管理するのが基本だ。そして、鍵へのアクセ�Anchor Positioning のように、かなり動きに特化した API も増えてきた。それらをコントロールするために、JS で動的に文字列を生成し、指定していく方法もあるが、それが CSS でカバーできることには一定の需要があるだろう。
+        <p>実際、たとえ動的な動きがあろうとも、スタイルに関しては CSS に閉じている方が望ましく、あっても最小限の JS でカバーできる方が、コードベースも最適化もしやすい。そういう点で <code translate=no>ident()</code> はかなり使われていくだろう。
+        <p>一方で、動的に生成される値が多くなると、懸念されるのはデバッグだ。うっかり <code translate=no>id</code> が振られていない要素が対象に含まれた場合に、壊れた値の原因がどこなのかがわかりにくいといったことが起こり得る。
+        <p>もちろん、DevTools でのサポートが手厚くなっていくのも込みで進んでいくが、逆を言えば動かさなければわからない部分が増えることを意味する。
+        <p>別途策定が進んでいる <code translate=no>@if()</code> や <code translate=no>@function()</code> とも相性が良い <code translate=no>ident()</code> は、<code translate=no>var()</code> / <code translate=no>calc()</code> や <code translate=no>sibling-index()</code> / <code translate=no>sibling-count()</code> などと合わせて、便利ユーティリティ(作った時点では)を大量に生み出すだろうことが、容易に想像できる。
+        <p>CSS を Step 実行したり、CSS のためのテストを書く、といった未来も近いのかもしれない。
+      </section>
+      <section>
+        <h2 id="demo"><a href="#demo">DEMO</a></h2>
+        <p>仕様をベースに作成したデモを以下に用意した。
+        <p>ただし、執筆時点では動作するブラウザが存在しないため(Chrome Canary M139 含め)、動作は確認していない。
+        <ul>
+          <li><a href="https://labs.jxck.io/css/ident.html" target=_blank>https://labs.jxck.io/css/ident.html</a>
+        </ul>
+      </section>
+      <section>
+        <h2 id="resources"><a href="#resources">Resources</a></h2>
+        <ul>
+          <li>
+            Spec
+            <ul>
+              <li>
+                CSS Values and Units Module Level 5
+                <ul>
+                  <li><a href="https://drafts.csswg.org/css-values-5/#ident" target=_blank>https://drafts.csswg.org/css-values-5/#ident</a>
+                </ul>
+              </li>
+            </ul>
+          </li>
+          <li>Explainer
+          <li>Requirements Doc
+          <li>Mozilla Standard Position
+          <li>WebKit Position
+          <li>TAG Design Review
+          <li>
+            Intents
+            <ul>
+              <li>
+                Intent to Prototype: The ident() function
+                <ul>
+                  <li><a href="https://groups.google.com/a/chromium.org/g/blink-dev/c/pAqsAGZIIjw" target=_blank>https://groups.google.com/a/chromium.org/g/blink-dev/c/pAqsAGZIIjw</a>
+                </ul>
+              </li>
+            </ul>
+          </li>
+          <li>
+            Chrome Platform Status
+            <ul>
+              <li>
+                The ident() function - Chrome Platform Status
+                <ul>
+                  <li><a href="https://chromestatus.com/feature/6230159413477376" target=_blank>https://chromestatus.com/feature/6230159413477376</a>
+                </ul>
+              </li>
+            </ul>
+          </li>
+          <li>WPT (Web Platform Test)
+          <li>DEMO
+          <li>Blog
+          <li>Presentation
+          <li>
+            Issues
+            <ul>
+              <li>
+                [css-values] A way to dynamically construct custom-ident and dashed-ident values · Issue #9141 · w3c/csswg-drafts
+                <ul>
+                  <li><a href="https://github.com/w3c/csswg-drafts/issues/9141" target=_get=_blank>NIST 800-63-4</a> を参照する
+            <li>etc etc
+          </ul>
+          <p>まずはこのあたりを振り返ってみよう。
+        </section>
+      </section>
+      <section>
+        <h2 id="使い回し"><a href="#使い回し">使い回し</a></h2>
+        <p>実はこのルールの中で、ユーザにとって最も重要で、かつ運用が難しいのは「使い回さない」ことだ。
+        <p>一般のユーザですら、日常的に多くのサービスを使い分け、加えて何年かに 1 回しか使わないようなサービスを登録している状態が普通になった。そんな中で、すべてのサービスで別のパスワードを「記憶」に頼る運用は破綻が近い。
+        <p>代わりに、記憶しているパスワードに、サービス名やドメイン名を追加して一意性を担保するような運用をしている人も多いだろうが、サービス名やドメイン名が変わることは多々あるので、やはり人力での運用には限界がある。
+        <p>結果、多くの人が未だにパスワードを使い回している。
+        <p>そこに輪をかけて、同じサービスでも定期変更を求められようものなら、いよいよ覚えきれる簡単なルールでパスワードを作るしかなくなる。NIST でもパスワード変更が非推奨になったのは、こうした背景があるのだ。
+        <p>使い回しの問題は、サービスがベストプラクティスをすべて完璧に実装していたとしても、他の脆弱なサービスから漏れたパスワードで、自分たちもなりすまされてしまう点にある。漏洩したサービス自体が悪用されるのはまだしも、その魔の手が他のサービスにも及ぶ。と、わかっていながら、それを防ぐ手立てはない。
+        <p><a href="https://haveibeenpwned.com/" target=_blank>Have I Been Pwned</a> に、自分が普段使っているアドレスを入れてみれば、自分の使っているパスワードが過去にどのくらい漏洩しているかを知ることができる。
+        <p>長く使っているアドレスなら、少なからず報告が表示されるだろう。しかし、表示されなかったからといって安心できるとは限らない。ここにはバイアスがあるのだ。
+      </section>
+      <section>
+        <h2 id="攻撃の検知"><a href="#攻撃の検知">攻撃の検知</a></h2>
+        <p>Have I Been Pwned は、漏洩が発覚したサービスと連携し、その事実をユーザに通知する目的を持っている。つまり、ここに載っているのは「漏洩に自分で気づけているサービス」から提供された情報だけなのだ。
+        <p>サイバー攻撃関連のニュースは連日あるが、そもそも攻撃されたこと自体に気づくのも、一定の体制が必要だ。そこまでの体制が組めているようなサービスは、とっくの昔から平文でパスワードを保存したりしていないだろう。適切な方式でハッシュ化し、通信やディスクを暗号化し、ログどころかメモリ上にすら残らないように平文を消去していれば、そもそも「パスワードの漏洩」リスクはかなり抑えられる。ハッシュの漏洩でも立派なインシデントではあるが、それが他のサービスにまで迷惑をかける可能性は格段に下がる。
+        <p>一方、未だにパスワードを平文で保存しているようなサービスは、古い実装を更新していないか、信じられないほどの素人がノリで作ったサービスだろう。そうしたサービスは、漏洩どころか攻撃されていることにすら、気づいていない可能性が高いのだ。
+        <p>ユーザは、自分のパスワードが「どうせどこかしらで漏洩している。」と思って行動するくらいで良い。これは大お�させるというものだ。
+        <p>急に見慣れないものが送られてきて、困惑した顧客も多いだろう。これこそが、一定時間だけ有効な乱数を、その都度生成する TOTP (Time-based One-Time Password) のデバイスだ。
+        <p>デバイスには鍵が入っており、それは取り出せない。無理に取り出そうとこじ開けたりすると、壊れて鍵が吹き飛ぶ作りになっている。代わりに、対になる鍵だけをサービス側に共有しておく。
+        <p>このデバイスとサービスは、事前に交換した鍵のペアをうまく使うことで、全く同じ値を算出することができるのだ。それが固定値だと 1 回しか使えないため、変数としてタイムスタンプを入れることで、数秒間だけ有効な乱数をサーバ/クライアントで同時に生成できるという仕組みだ。
+        <p>ユーザがこの値を入力して、サービス側で一致が確認できれば「このユーザが間違いなく、送ったデバイスを書留で受け取った人だ」ということを確認できる。つまり、色々やっているがこれも結局は「所有」による認証と言える。
+        <p>これで、乱数表よりはまともな二要素認証ができたが、それでもこのような見慣れないデバイスの利用は、一般人とりわけ高齢者などにとっては負荷が高かっただろう。乱数表が並行運用される時間も長く、今でも運用しているサービスもあるだろう。
+      </section>
+      <section>
+        <h2 id="スマホ以降"><a href="#スマホ以降">スマホ以降</a></h2>
+        <p>携帯どころか、メールアドレスまで持っていないユーザをカバーするには、乱数表なりデバイスなりをサービスが用意して送りつける方法しかなかった。しかし、スマホが普及して以降は、2FA もスマホベースに移っていく。
+        <p>昨今では、TOTP は SMS やメールに送られてくるものと思っている人も多いだろう。
+        <p>SMS の場合は「登録した番号(SIM)を所有している」という要素になるが、国によってはキャリアの運用に穴が多く、SIM の乗っ取りなどの被害も横行して信頼性が揺らぎつつある。また、送信料をサービスが負担するため、一通数円の送料が積もればかなりのコストになる。
+        <p>メールは、登録でも求めることが多く、多くのユーザをカバーする。しかし、パスワードのリカバリがメールで、TOTP もメールだと、そのメールサービスが盗まれた際に二要素の意味が無くなるという問題もある。また、銀行からの DM をブロックしたついでに、TOTP も迷惑フォルダに入ってしまうなど、ログイントラブルも尽きない。
+        <p>そこで銀行は、前述した TOTP デバイス相当を、独自アプリとして提供し、顧客にインストールさせる方式を取り始めた。最近の金融詐欺対策で送られてくる「FIDO 対応アプリに移行してください」のアレだ。TOTP が表示されるものや、開いてタップするだけのものなど、実装は色々あるがやっていることは同じだ。
+        <p>しかし、サービスごとにログイン用アプリが増えていくのは、ユーザにとってもサービスにとっても負荷だ。そこで、一般的なサービスでは、標準化されているこの仕組みを実装して QR コードを表示し、ユーザが好きな対応アプリで登録する方式が広まった。黎明期は Google Authenticator や Authy などがあり、しばらくするとパスワードマネージャも TOTP に対応するようになっていった。
+        <p>
+          <picture>
+            <source type=image/avif srcset=google-authenticator.avif?26042が勝手に行われてしまっては、ユーザの意図しないところでログインが成立してしまう。iCloud Keychain に保存された Passkey はあくまでユーザのものなので、勝手に取り出して認証するわけにはいかないのだ。また、その端末が誰かに盗まれたものであった場合に、パスワードマネージャを勝手に使われるわけにはいかない。
+        <p>本人確認を必要としているのはサービス(GitHub)ではなく、端末(iPhone)なのだ。このプロセスを User Verification という。何回か Touch/Face ID が失敗したら、いつもの iPhone の PIN コードで代替できるのは、それがあくまで iPhone に閉じた話だからだ。
+        <p>したがって、iPhone/Android や Windows Hello などの機能は、生体情報が「デバイスの中に保存」されており、外には出ないようになっている。iPhone を買い直しても、指紋や顔の登録は同期されない。買うたびに PIN を設定するように、買うたびに顔と指紋を登録する必要があるのはこのためだ。
+        <p>もちろん、生体認証はローカルに閉じ外には出ないというのは、ベンダの説明だ。Apple や Google や MS が、それらの情報をこっそりサーバに収集している可能性を疑うことも可能だ。疑わしいなら登録せずに PIN だけにすれば良い。PIN でも User Verification にはなり、マネージャはアンロックでき、Passkey は問題なく使える。
+        <p>ちなみに、YubiKey や Titan の物理セキュリティキーの中には、中央にくぼみがあり、そこを指でタップしないと動かないものがある。これを見て、指紋認証だと勘違いする人も多い。ハイエンドなら、指紋を登録できるものもあるだろうが、大抵はただタッチすればよいだけの感圧板であることが多い。
+        <p>これが必要なのは、挿しっぱなしのセキュリティキーが勝手に動くのを防ぐためだ。ユーザが明示的にジェスチャーをしないと動作しないようになっている。ただ、アンロックするためにタッチするだけなので、逆を言えば盗まれたら認証自体はできてしまう。そもそも所有の要素なので、無くしたり盗まれたら、それ相応の対応が必要なのだ。
+      </section>
+      <section>
+        <h2 id="links"><a href="#links">Links</a></h2>
+        <ul>
+          <li><a href="https://blog.jxck.io/entries/2025-07-07/load-to-passkey-0.html">Passkey への道 #0: Intro</a>
+          <li><a href="https://blog.jxck.io/entries/2025-07-08/load-to-passkey-1.html">Passkey への道 #1: 平成の Password 感</a>
+          <li><a href="https://blog.jxck.io/entries/2025-07-09/load-to-passkey-2.html">Passkey への道 #2: 2FA/TOTP</a>
+          <li><a href="https://blog.jxck.io/entries/2025-07-10/load-to-passkey-3.html">Passkey への道 #3: 手入力の限界</a>
+          <li><a href="https://blog.jxck.io/entries/2025-07-11/load-to-passkey-4.html">Passkey への道 #4: 文字列の限界</a>
+          <li><a href="https://blog.jxck.io/entries/2025-07-12/load-to-passkey-5.html">Passkey への道 #5: 2FA/WebAuthN</a>
+          <li><a href="https://blog.jxck.io/entries/2025-07-13/load-to-passkey-6.html">Passkey への道 #6: タブーを破った Apple</a>
+          <li><a href="https://blog.jxck.io/entries/2025-07-14/load-to-passkey-7.html">Passkey への道 #7: そして Username-Less へ</a>
+          <li><a href="https://blog.jxck.io/entries/2025-07-15/load-to-passkey-8.html">Passkey への道 #8: サービスにとって「移行」のゴールは何か?</a>
+          <li><a href="https://blog.jxck.io/entries/2025-07-16/load-to-passkey-9.html">Passkey への道 #9: ユーザに求められる令和のアカウントリテラシ</a>
+          <li><a href="https://blog.jxck.io/entries/2025-07-23/load-to-passkey-10.html">Pasれて良い代わりに、この 1 つを十分な長さにし、忘れない/盗まれないよう、死守することになる。
+      </section>
+      <section>
+        <h2 id="1password-のリカバリ"><a href="#1password-のリカバリ">1Password のリカバリ</a></h2>
+        <p>ちなみに、1Password の場合は「パスワード」だけではログインすることができない。
+        <p>Username + Master Password に加えて、1Password が発行する Secret Key という乱数が必要だ。
+        <p>これは乱数だが、人間が簡単に覚えられる長さではないので、この値を何らかの方法で「所持」する 2FA に近い扱いとなる。
+        <p>最初に一度入力すれば良いため、新しい端末でも買わなければ、入力する機会はあまりない。また、1Password 自体にも保存されているため、追加のデバイスログインには、すでにログイン中の 1Password を使った QR ログインなどもできる。
+        <p>バックアップ用として、この Secret Key の書かれた Recovery Kit という PDF を 1Password が発行するため、それを保管しておけばいい。多くの人が、それを印刷して机にしまったり、Google Drive か何かに入れたりするだろう。
+        <p>それで本当に足りるだろうか?
+      </section>
+      <section>
+        <h2 id="アカウントの防災訓練"><a href="#アカウントの防災訓練">アカウントの防災訓練</a></h2>
+        <p>例えば、あなたのいる地域で大災害が発生し、体は無事だが持っているものを全て失ったとしよう。あなたは、新しいデバイスを手に入れたときに、無事に 1Password に入れるだろうか?
+        <p>ここで入れなければ、せっかく生き延びても、それまでのオンライン上の人生を全てリセットすることになる。
+        <p>印刷していた Recovery Kit は燃え、Google Drive に入るための Passkey も 1Password にある。セッションが生きたスマホも全部流された。詰んだ状態だ。
+        <p>メールアドレスとパスワードだけで入れるパスワードマネージャは良いが、1Password でそうならないためには、被災してもなんとかして Secret Key だけは取り返せるように、日頃から考えておかなければならない。
+        <p>方法はいくつかあるが、筆者の場合は以下の対策をしている。
+        <ul>
+          <li>燃えないもの(ドッグタグ)に Secret Key を刻印して防災バッグにつけておく
+          <li>SMS TOTP で入れるクラウドを 1 個用意しておき、そこに Secret Key を保管する
+          <li>TODO: 次回公開
+        </ul>
+        <p>SMS TOTP に頼れるのは、被災しても「自分が自分であることを証明」できれば、同じ番号の SIM を再発行できるからだ。端末が手に入れば、それを使って SMS が受け取れるため、パスワード + TOTP で入れ、常用していないクラウドサービスに、一見それとはわからない形で Secret Key を保存しておくようにしている。信用できない TOTP も、使いようということだ。
+        <p>Secret Key と言っているが、実際は Master Password もわからなければ、それだけが漏れてもログインはできない。また、1Password で Secret Key を再生成して変えることもできる。「絶対に漏れてはいけない」だと、リカバリ手段の用意にも詰んでしまうので、少し緩く扱っても良いところは強調しておきたい。
+      </section>
+      <section>
+        <h2 id="リスク"><a href="#リスク">リスク</a></h2>
+        <p>もちろん、パスワードマネージャに集約して、そのアカウントを盗まれたり、パスワードマネージャが漏洩をやらかすといった危惧はゼロではない。
+        <p>パスワヂ�そも、このあたりの制度に紙文化が残っているのも難しいところ」という課題を感じているようで、まさしくそこが面倒だったため深く同意した。
+            <p>ブログでの公開について触れたところ、そもそもこの制度はまだ始まったばかりで、興味のある知り合いがいたらぜひ紹介してあげてほしいと言われたので、このエントリをもって紹介とさせていただく。
+            <p>また、今回受理されたのは現行の制度解釈の範囲に合致したからであり、今後制度の内容や要件も変わっていく可能性はある。つまり、今回の試行の再現性がいつまであるかはわからない。正直、内容に関与しないということは、同じ方法でなんでも預けることができてしまう気はしている。しかし、そのような Abuse によって制度が破綻すると困るため、今回は極力「遺言」の形を尊重することにした。遺言セクションに書くことも、今後色々整理して、更新していくつもりだ。
+            <p>本試行は、いわゆるハックの側面が強いが、「デジタル終活」の問題は、現代人において普遍的であると考えるため、この問題とより親和性の高い制度になると個人的には嬉しく思う。
+          </section>
+        </section>
+      </section>
+      <section>
+        <h2 id="家族へ"><a href="#家族へ">家族へ</a></h2>
+        <p>エンディングノートに書いた URL から、このブログにたどり着き、ここまで読んでいるということは、恐らく私は死んだのでしょう。
+        <p>ブログをやっていることは、なんとなく知っているかもしれないけど、読むのは初めてだと思います。
+        <p>突然「遺言を書く」などと言い出すと不安にさせると思うし、今回やろうとしていることの意図は、なかなか説明が難しいため、遺言について事前には説明しませんでした。自分が後に死ぬ立場であれば、見せないで済むだろうし。
+        <p>数年前、家族会議で突然「1Password を使ってほしい」と言い出しても、受け入れて使ってもらえたおかげで、この方法が取れました。
+        <p>ここに辿り着いたということは、1Password に入れたということなので、諸々が想定通り動いたのでしょう。
+        <p>急に届いた遺言で、何かと思って開けてみたら、ただの後始末のお願いだったことはガッカリだと思います。
+        <p>しかし、色々と残してしまい、そのままでは心苦しいものもあるので、#critical タグがついているものだけでも、できる範囲でやってもらえると助かります。
+        <p>もし難しかったり、そんな気分になれなかったら、最悪無視してもいいです。一応、中に信頼できるエンジニアのリストを入れておいたので、連絡してみてください。たぶん、このエントリを読んで、手を貸してくれるんじゃないかと思います。
+        <p>他に、特に大したものを残せてなかったらごめんなさい。
+        <p>今までありがとう。
+      </section>
+      <section>
+        <h2 id="outro"><a href="#outro">Outro</a></h2>
+        <p>このプロトコルがうまくいっているか、検証する手段は筆者にはない。もし、筆者の死を個人的に知る立場で、同時に、ネット上のどこかに何かしらのシグナルが上がっていることを観測したら、そこで初めてワークしたことがわかるだろう。筆者にはわからないが。
+        <p>また、もしこのエントリのリンクとともに、筆者の遺族から連絡を受けた人がいたら、それは筆者が「遺族だけでは処分が難しいだろう」と思った�ess.webp?260421_002105>
+            <img loading=lazy decoding=async src=1password-business.png?260309_235641 alt="1Password Business 運用ガイド素案" width=524 height=392>
+          </picture>
+        </p>
+        <ul>
+          <li>
+            1Password Business 運用ガイド素案 - Google ドキュメント
+            <ul>
+              <li><a href="https://docs.google.com/document/d/1CZ5xdOz2IRHXRKVzcUZG-d4wQmlexBet8_Iee_EJlmw/" target=_blank>https://docs.google.com/document/d/1CZ5xdOz2IRHXRKVzcUZG-d4wQmlexBet8_Iee_EJlmw/</a>
+            </ul>
+          </li>
+        </ul>
+      </section>
+      <section>
+        <h2 id="1password-の設計思想"><a href="#1password-の設計思想">1Password の設計思想</a></h2>
+        <p>組織に展開するにあたって、特に注目すべき点は、「<em>1Password の設計思想</em>」だ。
+        <p>1Password は Password Manager であるため、そのアカウント管理は、通常の Web サービスに作るアカウントの管理などとは異なる。
+        <p>それをチームで使用する場合、管理者およびチームメンバーはどのように運用すればよいのか、何に気をつけるべきなのか、などは「<em>1Password がどのような設計思想で作られているか</em>」を理解していないと、適切に運用できないだろう。
+        <p>この設計思想を誤って解釈した運用ルールなどを管理者が策定してしまうと、組織の全ユーザが使いにくい運用を強いられ、結果として全体の安全性が毀損される可能性もある。
+        <p>このドキュメントでは、そのあたりを踏まえた上で、例えば以下のようなガイドも含めている。
+        <ul>
+          <li>Master Password はどう作るか
+          <li>Secret Key はどう守るか
+          <li>Group/Vault はどう設計するか
+          <li>etc
+        </ul>
+        <p>もちろん、公式のドキュメントがあれば引用しつつ、細かい部分は筆者の解釈も多い。つまり、間違っている可能性もある。
+      </section>
+      <section>
+        <h2 id="注意"><a href="#注意">注意</a></h2>
+        <p>このドキュメントは公式のものではなく、部外者の個人が自分のプランで検証したものである。記載している内容が間違っていたり、1Password 公式の推奨とズレている箇所もあるだろう。
+        <p>それに留意した範囲であれば、自由に複製し、内部資料などに役立ててもらって構わない。ただし、発生するあらゆる事象は自己責任とし、あくまで参考に留め、重要な部分は各自検証してから展開してほしい。
+        <p>なお、筆者は 1Password と利害関係があるわけではなく、単なる 1Password の利用者だ。昨今のフィッシング詐欺や、サプライチェーン攻撃の対策として、パスワードマネージャの利用を啓蒙する際、必然的に使っている 1Password を紹介することになる。しかし、それを差し引いても 1Password は機能も設計もよくできているため、積極的に勧めていた。
+        <p>ところが、それは個人が契約した Personal プランの中で、個人のクレデンシャルをどう管理するかといった部分が中心だった。今回しっかりと Business プランを検証したところ、このサービスも組織で展開する上で必要なものが十分に揃っており、非常に使いやすいと感じている。
+        <p>他のベンダとの Single Sign-On 連携といった、エンタープライズ用途で検証ができていない部分はあるが、基本的に「どんな組織でも共通する運用」については、ある程度カバーしていると考えている。ここから先は、組織の事情に応じて考えることになるだろう。
+      </section>
+      <section>
+        <h2 id="重要トピックの          <ol>
+              <li><a href="#intro">Intro</a>
+              <li><a href="#ssh-key-item">SSH Key Item</a>
+              <li><a href="#ssh-agent">SSH Agent</a>
+              <li><a href="#git-commit-signing">Git Commit Signing</a>
+              <li><a href="#1password-を用いた署名">1Password を用いた署名</a>
+              <li><a href="#outro">Outro</a>
+            </ol>
+          </nav>
+        </dd>
+      </div>
+    </dl>
+
+    <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/article.css?260211_230947>
+    <article>
+      <h1><a href="">1Password AC #10: SSH と Git コミット署名</a></h1>
+      <section>
+        <h2 id="intro"><a href="#intro">Intro</a></h2>
+        <p>このエントリは、1Password Advent Calendar の 10 日目である。
+        <ul>
+          <li>
+            1Password - Qiita Advent Calendar 2025 - Qiita
+            <ul>
+              <li><a href="https://qiita.com/advent-calendar/2025/1password" target=_blank>https://qiita.com/advent-calendar/2025/1password</a>
+            </ul>
+          </li>
+        </ul>
+        <p>このシリーズでは、組織において 1Password Business を運用する上での考慮点を解説していく。
+        <ul>
+          <li>
+            1Password Business 運用ガイド素案 - Google ドキュメント
+            <ul>
+              <li><a href="https://docs.google.com/document/d/1CZ5xdOz2IRHXRKVzcUZG-d4wQmlexBet8_Iee_EJlmw" target=_blank>https://docs.google.com/document/d/1CZ5xdOz2IRHXRKVzcUZG-d4wQmlexBet8_Iee_EJlmw</a>
+            </ul>
+          </li>
+        </ul>
+        <p>SSH の鍵を使って、直接サーバにログインするような運用は減っているかもしれない。
+        <p>それでも SSH の鍵を使う場面が無くなったわけではない。
+        <p>今回は、1Password への SSH Key 登録と、Git のコミット署名有効化について解説する。
+      </section>
+      <section>
+        <h2 id="ssh-key-item"><a href="#ssh-key-item">SSH Key Item</a></h2>
+        <p>SSH の鍵は、<code translate=no>~/.ssh/</code> にファイルで保存するのが一般的だ。申し訳程度に <code translate=no>chmod 400</code> などしても、ユーザ権限でインストールされた Infostealer にとっては、簡単に盗めてしまう。
+        <p>重要度に対して、ローカルにテキストファイルで保存されていること自体が、リスクをはらみ続けていた。
+        <p>1Password は、SSH の鍵も保管することができるため、もしファイルで保存しているなら、すぐにでも 1Password に移すべきだ。
+        <p>
+          <picture>
+            <source type=image/avif srcset=ssh-key-item.avif?260421_002105>
+            <source type=image/webp srcset=ssh-key-item.webp?260421_002105>
+            <img loading=lazy decoding=async src=ssh-key-item.png?260309_235641 alt="SSH Key Item" width=570 height=290>
+          </picture>
+        </p>
+      </section>
+      <section>
+        <h2 id="ssh-agent"><a href="#ssh-agent">SSH Agent</a></h2>
+        <p>SSH Agent を有効にすることで、保管した SSH Key で SSH 接続を行うことができる。
+        <ul>
+          <li>
+            Get started with 1Password for SSH | 1Password Developer
+            <ul>
+              <li><a href="https://developer.1password.com/docs/ssh/get-started/#step-3-turn-on-the-1password-ssh-agent" target=_blank>https://developer.1password.com/docs/ssh/get-started/#step-3-turn-on-the-1password-ssh-agent</a>
+            </ul>
+          </li>
+        </ul>
+        <p>Mac であれば、以下のように、1Password の Socket を Agent として使うよう、SSH の Config を変更するだけだ。
+        <link rel=stylesheet property=stylesheet type=text/css href="https://www.jxck.io/assets/css/pre.css?260310_182656">
+        <pre><code translate=no>Host *
+  IdentityAgent &quot;~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock&quot;</code></pre>
+        <p>これで、background-fetch-usage.png?260309_235641 alt="Chrome Status の Background Fetch API Usage" width=864 height=1045>
+          </picture>
+        </p>
+        <p>確かに、使っているサイトには筆者の <a href="https://mozaic.fm" target=_blank>mozaic.fm</a> のみが表示されている。
+        <p>Web 全体から見れば弱小な、筆者の個人サイト 1 つしか表示されないということは、最低でもテレメトリ収集対象でまともに使っているサイトは、本当に存在しないのだろう。
+        <p>「これ、消しても良いですか?」
+        <p>Web の機能の生殺与奪を委ねられる日が来るとは、全く思っていなかった。
+        <p>具体的な削除理由のクリティカルさなどは、そこでは詳細には聞けなかったが、ここで自分がゴネて Web 全体の問題になるくらいなら、まあ消した方が良いのだろう。現時点で他のブラウザからの実装シグナルもなく、実装されることもなさそうだ。
+        <p>後日 Intent to Deprecate が出れば、そこで詳細は分かるだろう、くらいのつもりで「大丈夫です」と返事をした。
+      </section>
+      <section>
+        <h2 id="intent-to-deprecate"><a href="#intent-to-deprecate">Intent to Deprecate</a></h2>
+        <p>TPAC が終わってすぐ、その Intent は公開された。
+        <ul>
+          <li>
+            Intent to Ship: deprecate BackgroundFetch
+            <ul>
+              <li><a href="https://groups.google.com/a/chromium.org/g/blink-dev/c/CpXXaJh5Rq8/" target=_blank>https://groups.google.com/a/chromium.org/g/blink-dev/c/CpXXaJh5Rq8/</a>
+              <li>(Intent to Deprecate ではなく Intent to Ship: deprecate になっている)
+            </ul>
+          </li>
+        </ul>
+        <p>要約すると以下のような内容だ。
+        <ul>
+          <li>Chrome 74 (2019/4) に Ship し、6 年ほど経つが、API の利用率が全体の 0.00002% しかない
+          <li>この低い使用率に対して、API の維持やセキュリティ対応に要するエンジニアリングのコストは見合っていない
+          <li>廃止して代替のソリューション(いわゆる普通のダウンロードなど)に移行したい
+        </ul>
+        <p>どのような問題があり、どのような維持コストがかかっているかは、ここからは読み取れなかった。
+        <p>しかし、この投稿にはすぐにいくつかのフィードバックがつくことになる。
+        <ul>
+          <li>少ないと言っているが、それでも利用者はいる。その API ユーザとのコミュニケーションはできているのか?
+          <li>本当にこんなに利用者が少ないのか? 計測方法次第では潜在ユーザがもっといる可能性はある。
+          <li>この Intent ですぐに消すのか? 移行期間を設けるといった長期のスケジュールは切らないでいいのか?
+          <li>AI の model ダウンロードなど、ユースケースはまだまだあるはずだ。
+          <li>etc. etc.
+        </ul>
+        <p>だいたいは、予想どおりのものではあった。
+      </section>
+      <section>
+        <h2 id="feedback"><a href="#feedback">Feedback</a></h2>
+        <p>渦中の API ユーザでもあり、TPAC でも話をしている手前、黙って見ているわけにもいかないので、自分からもフィードバックを投稿した。別に消されたら自分のサービスが壊れて困る、という意図はない。問題は、こうやって「消されてしまう可能性がある」というスタンスのリスクだ。
+        <blockquote>
+          <p>I am the owner of the website mozaic.fm, which is the only one that appears on that Status page.
+          <p>
+          </p>
+          <p>私は、その Status ページに唯一出てくるサイト mozaic.fm のオーナーです。
+          <p>
+          </p>
+          <p>Th��、その中で大きかったテーマの 1 つとして、<code translate=no>&lt;select&gt;</code> を選んだ。Masonry と最後まで悩んだが、すでに動くのでこちらにしたのもある。
+          <p>知識問題にするよりは、直接使ってコードを書いてもらう問題にしたほうが良いだろうということで、スクショに対応する CSS を実装する問題にした。
+          <p>余計なデザインコードが増えると採点が大変になるので、基本は必須の属性、疑似要素/クラスを中心にしているため、実質穴埋め問題のようなイメージだ。
+          <p>唯一、CSE では <code translate=no>&lt;option&gt;</code> の中身が <code translate=no>&lt;selectedcontent&gt;</code> に Clone されるという特殊な仕様と、<code translate=no>&lt;button&gt;</code> が inert になるという特徴は知識として問う設問を入れた。
+        </section>
+        <section>
+          <h3 id="大問-3-pki"><a href="#大問-3-pki">大問 3: PKI</a></h3>
+          <p>Let&apos;s Encrypt を中心に、CA 証明書の世界でもかなり大きな変化が起こっている。といっても、一般的な開発をしていると、あまり触れることがない人も多いため、知識問題として入れた。
+          <p>直近での大きなテーマは 2 つだ。
+          <ul>
+            <li>証明書の期限短縮
+            <li>IP アドレス向け証明書の発行
+          </ul>
+          <p>短期間証明書は、最短で 6 日などにすることで、「失効」の問題が解決する。その後ろ盾として ACME の普及があり、副作用として CT へのトラフィックなどが懸念されている。
+          <p>IP アドレス向け証明書は、複数の用途が考えられるが、最もわかりやすい 1.1.1.1 と DoT の関係が把握できていると良いだろう。
+        </section>
+        <section>
+          <h3 id="大問-4-temporal"><a href="#大問-4-temporal">大問 4: Temporal</a></h3>
+          <p>試験直前に Chrome 144 がリリースされ、Temporal が使えるようになったため、それを使うことで改善するユースケースとして、時差とサマータイムをテーマとした。
+          <p>わかりやすい例として、シンガポールのローカルタイムで決められたミーティングの時間が、ニューヨークでサマータイムの始まるタイミングと重なった場合の解決方法というシナリオにした。
+          <p>実は Temporal API を使うとかなり簡単に書けてしまうため、「Temporal を使わないで実装」という方法も考えたが、CLDR の問題などもあり複雑になりすぎるのでやめた。
+          <p>代わりに、現実では再現できない「US のサマータイムが大統領令で無くなったら」というシナリオを入れ、オフセットの設問を作った。
+          <p>日本固有の問題として、「和暦」を出す問題を絡めて Intl API の問題にもしようと思ったが、Temporal の <code translate=no>toLocaleString()</code> を使えば、<code translate=no>Intl.DateTimeFormat()</code> をラップしているので、<code translate=no>Intl</code> が明示的に出ないため、逆に Temporal に絞ることになった。
+          <p>設問を TS にして型を明示した方が解答のブレが無くなるとは思ったが、そうするとほぼもう答えなのであえて設問で指示するようにした。このあたりは作問上悩ましい点だ。
+        </section>
+      </section>
+      <section>
+        <h2 id="gemini-でのデバッグ"><a href="#gemini-でのデバッグ">Gemini でのデバッグ</a></h2>
+        <p>Docs 付属の Gemini で、誤字脱字の検出やファクトチェックなどを行った。
+        <p>特に、完成した問題を Gemini にまるっと解かせたところ、ほぼ正しい解答が出てきたため�は 2 つの問題がある。
+        <p>まず、このヘッダはユーザの意図(設定)を反映してブラウザが付与するべきだ。それを JS から変更できてしまうのは問題なので、JS から触れないように <code translate=no>Sec-</code> があるのが望ましい。
+        <p>また、このヘッダは実質 Boolean を意図しているので、Structured Field Values を用いて <code translate=no>?1</code> を送るのが望ましい。
+        <p>前者はなんとか仕様に間に合ったが、後者は間に合わなかった。この策定が始まった頃には、まだ SFV は策定中で浸透しておらず、そのまま <code translate=no>1</code> を前提とした採用が先に進んでしまったのだ。
+        <p>Privacy に関する仕様は、「Privacy First」を標榜する製品などが、他との差別化としていち早く提案段階のものをサポートし、それを告知することが多い。
+        <p>結果、多くのサイトが以下を前提に、すでに対応をデプロイし始めている。
+        <pre><code translate=no>GPC: 1 // 非標準だが互換のため
+Sec-GPC: 1</code></pre>
+        <p>今から仕様を変更すると、<code translate=no>=== &quot;1&quot;</code> で判定している多くのサービスが「法律違反」な実装とみなされるリスクがある。それを考えると、やるとしても別のヘッダを作るしかなくなる。
+        <p>するとまた、法との兼ね合いも増えてくる。もういじることはできないだろう。
+        <ul>
+          <li>
+            Use HTTP structured field values · Issue #6 · w3c/gpc
+            <ul>
+              <li><a href="https://github.com/w3c/gpc/issues/6" target=_blank>https://github.com/w3c/gpc/issues/6</a>
+            </ul>
+          </li>
+        </ul>
+        <p><code translate=no>1</code> だと拡張が難しく、例えば「CCPA に対する選択的な表明」などができない、という話もあるが、GPC 自体は拡張を想定していない。
+        <p>これは、様々な条件ごとに細かく設定できる P3P が失敗したことからも、ユーザがそれを判断することは現実的ではないという表れでもある。
+        <p>結果、ユーザはあくまで Opt-Out を表明する手段を得た。それを、どう解釈するかは法律側が決め、その法律に則り適用範囲の企業が対応するという構図だ。
+        <p>表明しない場合に <code translate=no>0</code> を明示的に送ることもない。その場合は <code translate=no>Sec-GPC</code> 自体を送らなければ良いからだ。
+        <p>つまり、基本的に <code translate=no>1</code> 以外の値になる予定はなく、<code translate=no>1</code> 以外だったらヘッダまるごと無視するべきという仕様になっている。
+      </section>
+      <section>
+        <h2 id="api"><a href="#api">API</a></h2>
+        <p>ブラウザに設定されている情報を取得する JS API も定義されている。
+        <p>トラッキングスクリプトなどを無効にする場合は、この判定を利用することができる。
+        <pre class="shiki shiki-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="0" data-code="js"><code translate="no"><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (navigator.globalPrivacyControl </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">===</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> false</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">  // opt-out していないため実行</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">  aは避けられないだろう。それでも、CJK で Web Font をどうしても使いたい開発者にとっては、縋れる藁ではあるだろう。
+        <p>残る問題は、「その辞書をどう共有するか」というプロトコルだ。
+      </section>
+      <section>
+        <h2 id="web-における辞書共有"><a href="#web-における辞書共有">Web における辞書共有</a></h2>
+        <p>実は過去にも、まさしく「サーバとクライアントで辞書を共有し圧縮率を上げる」という目的のために作られた SDCH (Shared Dictionary Compression for HTTP) という仕様が存在し、Chrome にも実装されていた。
+        <ul>
+          <li>
+            A Proposal for Shared Dictionary Compression over HTTP
+            <ul>
+              <li><a href="https://lists.w3.org/Archives/Public/ietf-http-wg/2008JulSep/att-0441/Shared_Dictionary_Compression_over_HTTP.pdf" target=_blank>https://lists.w3.org/Archives/Public/ietf-http-wg/2008JulSep/att-0441/Shared_Dictionary_Compression_over_HTTP.pdf</a>
+            </ul>
+          </li>
+        </ul>
+        <p>しかし、この仕様は提案時期が 2008 年頃とかなり古く、仕様も複雑だった。当時はまだ CORS なども普及する前であるため、安全性の問題もあり、全くと言ってよいほど普及せず、2016 年には Chrome から Unship の Intent が出た。
+        <ul>
+          <li>
+            Intent to Unship: SDCH
+            <ul>
+              <li><a href="https://groups.google.com/a/chromium.org/g/blink-dev/c/nQl0ORHy7sw/m/LkXwXcUtAgAJ" target=_blank>https://groups.google.com/a/chromium.org/g/blink-dev/c/nQl0ORHy7sw/m/LkXwXcUtAgAJ</a>
+            </ul>
+          </li>
+        </ul>
+        <p>一方、後発の Brotli がブラウザに実装され、<code translate=no>Content-Encoding: br</code> として静的辞書を使った圧縮転送を実現した。つまり、ブラウザには Brotli の実装が既に入っていたのだ。
+        <p>この Brotli には、仕様に定義された静的辞書以外に、独自に作った辞書を使うこともできるため、その辞書を共有するためのプロトコルを作る取り組みが始まった。
+        <p>SDCH や WebBundle の失敗を踏まえて、仕様をシンプルに絞った。CORS を前提とする昨今のセキュリティマナー、過剰なエントロピーを露出しないプライバシーマナーに則りモダンな仕様にした。
+        <p>そうして、差分更新の近似になる「Web における辞書共有」を再定義したのが &quot;<em>Shared Brotli</em>&quot; と呼ばれる提案だった。
+        <p>後から「zstd など他の圧縮方式でも使える」ということで、名前をより汎用的な &quot;Compression Dictionary Transport (CDT)&quot; にリネームし、標準化作業が進められた。
+      </section>
+      <section>
+        <h2 id="rfc-9842-compression-dictionary-transport"><a href="#rfc-9842-compression-dictionary-transport">RFC 9842: Compression Dictionary Transport</a></h2>
+        <p>2025 年 9 月に RFC 9842 として発行された。
+        <ul>
+          <li>
+            RFC 9842: Compression Dictionary Transport
+            <ul>
+              <li><a href="https://www.rfc-editor.org/rfc/rfc9842" target=_blank>https://www.rfc-editor.org/rfc/rfc9842</a>
+            </ul>
+          </li>
+        </ul>
+        <p>CDT では、任意のコンテンツから辞書を作成し、それをサーバ/クライアント間で共有する 2 つの方式が提案されている。
+        <ul>
+          <li>
+            Delta Compression
+            <ul>
+              <li>クライアントが取得したコンテンツを、次の取得の辞書にする
+            </ul>
+          </li>
+          <li>
+            Separate Dictionary
+            <ul>
+              <li>事前にサーバが用意した辞書を、クライアントがバックグラウンドで取得する
+    ref="/tags#security">security</a>
+            </ul>
+          </nav>
+        </dd>
+      </div>
+      <div>
+        <dt>toc</dt>
+        <dd>
+          <button popovertarget="toc">open</button>
+          <nav id=toc popover=manual>
+            <h2>ToC</h2>
+            <button popovertarget="toc" popovertargetaction="hide">❌</button>
+            <ol>
+              <li><a href="#暗号が破られるとは">暗号が破られるとは?</a>
+              <li><a href="#pqc-移行の声明">PQC 移行の声明</a>
+              <li><a href="#何が破られたのか">何が破られたのか?</a>
+              <li><a href="#p-256-なのか">P-256 なのか?</a>
+              <li><a href="#量子コンピュータ無き耐量子暗号への移行">量子コンピュータ無き耐量子暗号への移行</a>
+              <li><a href="#日本の-pqc">日本の PQC</a>
+              <li><a href="#outro">Outro</a>
+            </ol>
+          </nav>
+        </dd>
+      </div>
+    </dl>
+
+    <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/article.css?260211_230947>
+    <article>
+      <h1><a href="">AI 時代の「暗号化」の危機と、急がれる PQC 移行</a></h1>
+      <p>先週から「AI が暗号化を破ったかもしれない」「PQC への移行が急がれる」などと話題になっている。
+      <p>何が起こったのか?どれが破られたのか? 確かなことは全く公開されていないが、断片から推測される情報が色々ある。
+      <p>一方、移行を前倒しするという方針自体は、事実上の合意事項となった。
+      <p>AI が未解決の問題領域まで手を伸ばしたこの時代、「暗号通信」を安全に運用することは、非常に難しくなった。
+      <p>この記事は、<a href="https://qiita.com/advent-calendar/2026/cyber-security-by-jxck" target=_blank>サイバーセキュリティアドベントカレンダー</a> 5 日目である。
+      <section>
+        <h2 id="暗号が破られるとは"><a href="#暗号が破られるとは">暗号が破られるとは?</a></h2>
+        <p>そもそも「暗号が破られた」とはどういうことだろうか?
+        <p>我々が日常的に使っている暗号化には、大きく 2 つのフェーズがある。
+        <p>Alice と Bob が暗号通信をしたければ、2 人は同じ鍵を使ってメッセージを暗号化すれば良い。
+        <p>これを「共通鍵暗号」と言い、&quot;AES&quot; が業界標準として使われている。
+        <p>しかし「Alice と Bob はどうやってその鍵を共有するのか?」という問題が出る。
+        <p>そこで、「Alice と Bob だけが同じ鍵を共有できるが、間で盗み見ている Eve には鍵がわからない」という方式を用いて「鍵交換」を行う。
+        <p>ここに使われるのが「公開鍵暗号方式」で、RSA などが出てくる場面だが、今はもうかなり種類がある。
+        <ul>
+          <li>RSA: 素因数分解の難しさを使う鍵交換
+          <li>ECDHE: 楕円曲線の離散対数問題を使う鍵交換
+          <li>ML-KEM: 格子暗号という理論を使う鍵交換
+        </ul>
+        <p>どれも共通して「計算は簡単だが、逆算は難しい」という性質をもとにしているため、「逆も非常に速く計算できてしまった」ということがあると、前提が崩壊してしまう。
+        <p>特に危ういのが RSA だ。「大きな素数を 2 つ掛けるのは一瞬だが、因数分解は大変」という性質は、コンピュータが速くなると解けてしまうため、掛ける素数を大きくすることで対応してきた。
+        <p>しかし、量子コンピュータは、RSA や ECDHE が基本とする問題を「今までと比較にならないくらい速く解いてしまうかもしれない」ということがわかっているのだ。
+        <p>そのため、�
