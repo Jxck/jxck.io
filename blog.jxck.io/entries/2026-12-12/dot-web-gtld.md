@@ -1,4 +1,4 @@
-# 新しい gTLD の `.web` ドメインについて
+# [domain] 新しい gTLD の `.web` ドメインについて
 
 ## Intro
 
