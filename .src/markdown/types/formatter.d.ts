@@ -5,4 +5,4 @@
  * @param {Object} [option]
  * @returns {string}
  */
-export function format(md: string, option?: Object): string;
+export declare function format(md: string, option?: Object): string;
