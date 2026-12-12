@@ -744,9 +744,9 @@ export function decode(md) {
     if (ast.parent?.name !== `table`) throw new Error(`Table caption required before "${result.input}"`)
 
     const row = result.groups.row
-    const columns = row.split(`|`)
+    const columns = row.split(`|`).map((column) => column.trim())
 
-    if (row.startsWith(`:`) || row.startsWith(`-`)) {
+    if (ast.name === `thead` && ast.children.length === 1 && columns.every((column) => /^:?-+:?$/.test(column) || column === `::`)) {
       const aligns = columns.map((column) => {
         const start = Number(column.startsWith(`:`))
         const end = Number(column.endsWith(`:`))
@@ -780,7 +780,7 @@ export function decode(md) {
         return node({
           name: `th`,
           type: `inline`,
-          children: inline(column.trim()),
+          children: inline(column),
         })
       })
 
@@ -811,7 +811,7 @@ export function decode(md) {
           name: `td`,
           type: `inline`,
           attr: map({ align }),
-          children: inline(column.trim()),
+          children: inline(column),
         })
         tr.appendChild(td)
       })

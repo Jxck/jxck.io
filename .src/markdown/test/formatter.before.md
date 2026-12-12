@@ -32,4 +32,9 @@
 
 &nbsp;
 
+Caption: test
+| left | right | center | plain |
+| :-- | --: | :--: | -- |
+| -1 | 2 | 3 | 4 |
+
 last
