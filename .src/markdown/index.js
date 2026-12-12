@@ -1604,8 +1604,8 @@ export function decode(md) {
 
 /**
  * @typedef {Object} Plugin
- * @property {function(Node): Node} enter
- * @property {function(Node): Node} leave
+ * @property {(node: Node) => Node} enter
+ * @property {(node: Node) => Node} leave
  */
 
 /**
