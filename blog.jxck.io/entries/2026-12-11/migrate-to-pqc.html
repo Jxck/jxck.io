@@ -69,7 +69,7 @@
       "https://logo.jxck.io/jxck.1200x1200.png"
     ],
     "datePublished": "2026-12-11T00:00:00+09:00",
-    "dateModified": "2026-12-11T00:00:00+09:00",
+    "dateModified": "2026-12-14T00:00:00+09:00",
     "author": {
       "@type": "Person",
       "name": "Jxck",
@@ -113,7 +113,7 @@
     <link rel=stylesheet property=stylesheet type=text/css href=https://www.jxck.io/assets/css/info.css?250125_014517>
     <dl class=info>
       <div><dt>created_at</dt><dd><time class=created_at datetime=2026-12-11>2026-12-11</time></dd></div>
-      <div><dt>updated_at</dt><dd><time class=updated_at datetime=2026-12-11>2026-12-11</time></dd></div>
+      <div><dt>updated_at</dt><dd><time class=updated_at datetime=2026-12-14>2026-12-14</time></dd></div>
       <div>
         <dt>tags</dt>
         <dd>
@@ -243,10 +243,10 @@
             <p>これに対応するために提案されたのが、Merkle Tree Certificates (MTC) だ。
             <p>MTC は多数の証明書を Merkle Tree を用いてまとめ、CA の署名の転送を減らすことができるため、非常に小さくなる。
             <p>Google は既に、MTC を採用し、ML-DSA を X.509 に入れる方式は採用しないとアナウンスしている。
-            <blockquote>
-              <p>Chrome will not add traditional X.509 certificates containing post-quantum cryptography to its root store. Instead, Chrome will rely on Merkle Tree Certificates Chrome は、ポスト量子暗号を含む従来の X.509 証明書をルートストアに追加しません。その代わりに、Chrome はマークルツリー証明書(MTC)を採用します。
-            </blockquote>
             <blockquote cite="https://googlechrome.github.io/chromerootprogram/cqrp/testing/">
+              <p>Chrome will not add traditional X.509 certificates containing post-quantum cryptography to its root store. Instead, Chrome will rely on Merkle Tree Certificates Chrome は、ポスト量子暗号を含む従来の X.509 証明書をルートストアに追加しません。その代わりに、Chrome はマークルツリー証明書(MTC)を採用します。
+              <p>
+              </p>
               <p>&mdash; <cite><a href="https://googlechrome.github.io/chromerootprogram/cqrp/testing/" target=_blank>https://googlechrome.github.io/chromerootprogram/cqrp/testing/</a></cite>
             </blockquote>
             <p>といっても、Chrome でも GTS でも、MTC はテスト段階で、まだ使えるわけではない。
@@ -264,9 +264,8 @@
         <p>一方、TLS 終端を Cloudflare に任せたらどうだろうか?
         <p>暗号化方式の選択も、鍵ペアの生成も、証明書の発行も、全部 Cloudflare がやってくれる。そうすれば、実装の更新、暗号スイートの設定変更、証明書の失効対応、全部任せられる。暗号化周辺にインシデントが起こっても、待っていれば専門家がやってくれる。
         <p>同様に、SSH を提供しない、Private CA を自分で立てない、JWS を自分で発行しない、などのように、ソリューションを選べば外部委託できる手段は結構ある。
-        <p>これまでは、自分達ですべて管理することのインセンティブが勝り、自前で構築していたものについても、棚卸しついでに「手放す方針」を考えてみるのも良いだろう。
-        <p>もちろん、委託した先がインシデントを起こすといったリスクもある。
-        <p>しかし、今回のような事例は序章で、今後何かがあるたびに細かい更新を必要とする場面は増えるだろう。
+        <p>これまでは、自分達ですべて管理することのインセンティブが勝り、自前で構築していたものもある。しかし、今の事情を踏まえて、棚卸しついでに「手放す方針」を考えてみるのも良いだろう。
+        <p>もちろん、委託した先がインシデントを起こすといったリスクはある。しかし、今回のような事例は序章で、今後何かがあるたびに細かい更新を必要とする場面は増えるだろう。
         <p>そのときに、「自分達は完全にコントロールし続けられる」と思えるかどうかは、今一度問い直したい。
       </section>
       <section>
