@@ -7,15 +7,15 @@ Vault の中身は漏れてないけど、あの 1Password がどうやってや
 その報告が出たので、ざっくりどうやられたのか、そしてそこから学べる対策は何かを解説するよ。
 
 - November 2026 Security Incident: Technical Analysis | 1Password
-  - [https\://1password.com/blog/security-incident-technical-analysis-nov-2026](https://1password.com/blog/security-incident-technical-analysis-nov-2026)
+  - https://1password.com/blog/security-incident-technical-analysis-nov-2026
 
 ぎゅっとまとめると、やっぱ GitHub の運用なんだよなぁ。
 
 # Contagious Interview(偽の採用面接)
 
-まず、開発者の一人に Linked-In から採用試験の打診が来て、そこでコーディングコンテストが実施される。指示された Repo を Clone したら、それがマルウェアだったという手法だ。
+まず、開発者の一人に LinkedIn から採用試験の打診が来て、そこでコーディングコンテストが実施される。指示された Repo を Clone したら、それがマルウェアだったという手法だ。
 
-これは Contagious Interview (感染性の面接) と呼ばれ、過去には DMM BitCoin が廃業になった原因にもなってるよ。北朝鮮系の脅威アクターが、よく使う手法として知られている。
+これは Contagious Interview (感染性の面接) と呼ばれ、過去には DMM Bitcoin が廃業になった原因にもなってるよ。北朝鮮系の脅威アクターが、よく使う手法として知られている。
 
 なので「採用面接は自分の端末でやろう!」ってのが基本なんだけど、実は今回被害にあった 1Password の社員も、自分の端末で実施してたんだよね。
 
@@ -26,13 +26,13 @@ Vault の中身は漏れてないけど、あの 1Password がどうやってや
 1. 自分のマシンから開発環境への SSH ができた
 2. 開発マシンの GitHub CLI の Token が平文であった
 
-SSH は確率済みのコネクションを使ったらしいから、1Password 連携を誤って TouchID で Approve してしまったわけでは無いっぽい。
+SSH は確立済みのコネクションを使ったらしいから、1Password 連携を誤って TouchID で Approve してしまったわけでは無いっぽい。
 
 接続しっぱなしだったのかなぁ。
 
-GitHub CLI の token は、ローカルだと KeyChain とかに保存されるけど、Remote Linux だから、おそらく `~/.config/gh` のファイルに保存されてたんだろう。
+GitHub CLI の token は、ローカルだと Keychain とかに保存されるけど、Remote Linux だから、おそらく `~/.config/gh` のファイルに保存されてたんだろう。
 
-また、`gh auth login` で作ったトークンはかなりスコープが広いので、自分で Finegrained Token を出して環境変数で食わせるような作りになっていると、被害は狭めやすい。
+また、`gh auth login` で作ったトークンはかなりスコープが広いので、自分で Fine-grained Token を出して環境変数で食わせるような作りになっていると、被害は狭めやすい。
 
 一方、SSH した先の Token って意外と上手く隠せないことあるんだよね。1Password もローカルの TouchID じゃアンロックできないから、いちいち Master Password 入れたり、Service Account 作らないとだし。
 
@@ -40,13 +40,13 @@ GitHub CLI の token は、ローカルだと KeyChain とかに保存される�
 
 次に攻撃者は、盗んだ Token で何ができるか、色々と探り始めた。
 
-repo の clone して、コードを色々チェックしたり、GitHub API を叩いて、得られる情報を集める。
+repo を clone して、コードを色々チェックしたり、GitHub API を叩いて、得られる情報を集める。
 
 その中で、攻撃者は release workflow を改ざんして、登録されてる secrets を、マスキングされないようエンコード(base64 的な何か?)して Log 出力するコードに改ざんした。
 
-&nbsp;main と release ブランチしか保護されてなかったので、別のブランチを作りレビュー無しでマージ、workflow を実行してログを API からダンプ。&nbsp;
+main と release ブランチしか保護されてなかったので、別のブランチを作りレビュー無しでマージ、workflow を実行してログを API からダンプ。
 
-盗めた secrets は複数あるが、Finegrained PAT や Read-only な AWS の Token など、使えないものも多々あった。だが、GitHub App の Private Key も手に入り、そこには Write や Release の権限が付いていた。
+盗めた secrets は複数あるが、Fine-grained PAT や Read-only な AWS の Token など、使えないものも多々あった。だが、GitHub App の Private Key も手に入り、そこには Write や Release の権限が付いていた。
 
 やっぱり、ここではレビュー無しで PR をマージして、Workflow が実行できたりしたあたりは、改善できたね。
 
@@ -60,7 +60,7 @@ repo の clone して、コードを色々チェックしたり、GitHub API を
 
 本番権限で DB にアクセスできたから、全件読み出して複数ファイルにし、それを顧客の添付ファイルを保存するストレージに置いて、その URL を取得。外からごっそりダウンロードしたと。
 
-開始からダンプまで 12 分 くらいで実施されている。
+開始からダンプまで 12 分くらいで実施されている。
 
 攻撃開始から、30 分くらいで開発者が気づいてリリースを止め、環境をロールバックし、トークンを失効したりといった対応が始まった。
 
@@ -70,7 +70,7 @@ repo の clone して、コードを色々チェックしたり、GitHub API を
 
 もしこれで、アプリやフロントエンド、CLI などが改ざんされて、デプロイが成功してしまい、ユーザがそこに Secret Key や Master Password を入れてしまっていたら、Vault が抜かれていた可能性もあるね。
 
-最悪の事態は免れたぽい。
+最悪の事態は免れたっぽい。
 
 ちなみに、攻撃は全部同じ IP で、Shock Hosting っていう米国企業だけど、サーバは英国のホスティングサービスかららしい。
 
@@ -92,7 +92,6 @@ repo の clone して、コードを色々チェックしたり、GitHub API を
 
 貸与 PC では最初からキッティングされていることも多いが、開発用 Linux までは強制してなかったのかもしれない。
 
-
 ## GitHub の管理
 
 GitHub の管理も大きく見直している。
@@ -101,9 +100,9 @@ GitHub の管理も大きく見直している。
 
 デフォルトブランチ(main)に、レビュー済みのコードのみがマージされており、許可されたリリースタグにのみ発行され、特定のコンテナレジストリのコンテナイメージ用の短命トークンを発行する。
 
-おそらく Self Hosted Runnner 側に移し、発行権限と発行条件を満たした場合にのみ発行するようにしたのだろう。
+おそらく Self Hosted Runner 側に移し、発行権限と発行条件を満たした場合にのみ発行するようにしたのだろう。
 
-また、リリースタグとして `release/` を予約後にし、リリースはそこに限定した。権限を持つユーザがリリースすると、自動化の中でのみタグが付き、リポジトリ自身のイメージに公開される。これにより、ユーザ操作では `release/` prefix を付けられなくした。
+また、リリースタグとして `release/` を予約語にし、リリースはそこに限定した。権限を持つユーザがリリースすると、自動化の中でのみタグが付き、リポジトリ自身のイメージに公開される。これにより、ユーザ操作では `release/` prefix を付けられなくした。
 
 他にも以下を実施
 
