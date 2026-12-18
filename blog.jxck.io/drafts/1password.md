@@ -14,9 +14,9 @@ Vault の中身は漏れてないけど、あの 1Password がどうやってや
 
 ## Contagious Interview(偽の採用面接)
 
-まず、開発者の一人に LinkedIn から採用試験の打診が来て、そこでコーディングテストが実施される。指示された Repo を Clone したら、それがマルウェアだったという手法だ。
+まず、開発者の一人に LinkedIn から採用試験の打診が来て、そこでコーディングテストが実施される。指示された Repo を Clone したら、それがマルウェアだったという手法だね。
 
-これは Contagious Interview (感染性の面接) と呼ばれ、過去には DMM Bitcoin が廃業になった原因にもなってるよ。北朝鮮系の脅威アクターが、よく使う手法として知られている。
+これは Contagious Interview (感染性の面接) と呼ばれ、過去には DMM Bitcoin が廃業になった原因にもなってるよ。北朝鮮系の脅威アクターが、よく使う手法として知られているよ。
 
 なので「採用面接は自分の端末でやろう!」ってのが基本なんだけど、実は今回被害にあった 1Password の社員も、自分の端末で実施してたんだよね。
 
@@ -113,9 +113,9 @@ GitHub の管理も大きく見直している。
 
 - Build Inputs: 共有ビルドキャッシュやベースイメージの更新をレビュー済みコードに限定。
 - Credential Scope: 過剰な権限を持つ CI ロールを削除。
-- Secrets: 長命なリリーストークンを Repository Secrets から保護された Environment Secrets に移行。
+- Secrets: リリーストークンを Repository Secrets から Environment Secrets に移行。
 - Secure Defaults: サービステンプレートやリリースプロセスのセキュリティ設定を標準化。
-- Maintainer Access: 不要なメンテナー権限を削除し、最小権限化。
+- Maintainer Access: 不要なメンテナ権限を削除し、最小権限化。
 - Detections: Ruleset、Environment、Repository Secrets の変更に対する検知を強化。
 
 こうした設定周りは、Legitify などの Posture Management 系のサービスを使った対策も考えられるだろう。
