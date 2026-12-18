@@ -11,6 +11,7 @@ Vault の中身は漏れてないけど、あの 1Password がどうやってや
 
 ぎゅっとまとめると、やっぱ GitHub の運用なんだよなぁ。
 
+
 ## Contagious Interview(偽の採用面接)
 
 まず、開発者の一人に LinkedIn から採用試験の打診が来て、そこでコーディングテストが実施される。指示された Repo を Clone したら、それがマルウェアだったという手法だ。
@@ -36,6 +37,7 @@ GitHub CLI の token は、ローカルだと Keychain とかに保存される�
 
 一方、SSH した先の Token って意外と上手く隠せないことあるんだよね。1Password もローカルの TouchID じゃアンロックできないから、いちいち Master Password 入れたり、Service Account 作らないとだし。
 
+
 ## Compromised Workflow
 
 次に攻撃者は、盗んだ Token で何ができるか、色々と探り始めた。
@@ -49,6 +51,7 @@ main と release ブランチしか保護されてなかったので、別のブ
 盗めた secrets は複数あるが、Fine-grained PAT や Read-only な AWS の Token など、使えないものも多々あった。だが、GitHub App の Private Key も手に入り、そこには Write や Release の権限が付いていた。
 
 やっぱり、ここではレビュー無しで PR をマージして、Workflow が実行できたりしたあたりは、改善できたね。
+
 
 ## Data Leakage
 
@@ -73,6 +76,7 @@ main と release ブランチしか保護されてなかったので、別のブ
 最悪の事態は免れたっぽい。
 
 ちなみに、攻撃は全部同じ IP で、Shock Hosting っていう米国企業だけど、サーバは英国のホスティングサービスかららしい。
+
 
 ## 再発防止
 
@@ -115,6 +119,7 @@ GitHub の管理も大きく見直している。
 - Detections: Ruleset、Environment、Repository Secrets の変更に対する検知を強化。
 
 こうした設定周りは、Legitify などの Posture Management 系のサービスを使った対策も考えられるだろう。
+
 
 ## Outro
 
