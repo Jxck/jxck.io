@@ -1,10 +1,13 @@
-# Google Docs が最強の Markdown エディタになった件
+# [markdown] Google Docs が最強の Markdown エディタになったことで得られた理想の執筆環境
 
 ## Intro
 
 今年、Google Docs が Markdown に対応した。
 
-これは、長年あった問題をすべて解決してくれた神アップデートであり、筆者の執筆環境を激変させたので紹介したい。
+- Google Workspace Updates: Preview, edit and collaborate on Markdown (.md) files natively across Drive and Docs
+  - https://workspaceupdates.googleblog.com/2026/10/preview-edit-and-collaborate-on-Markdown-files-natively-across-Drive-and-Docs.html
+
+これは、長年あった執筆に関わる問題をまるっと解決してくれた神アップデートであり、筆者の執筆環境を激変させたので紹介したい。
 
 
 ## Markdown での執筆
@@ -123,9 +126,9 @@ Docs で Drive 上の .md が直接編集できる。
 
 そのまま、モバイルの Docs 上で編集すれば、ローカルへの同期経由で、Claude に確認させることもできるのだ。
 
-こうしたことを、サービスやツールを跨いで行うには、やはり正本としての .md がローカルマシンにあることが、色々と話しを簡単にしてくれる。
+こうしたことを、サービスやツールを跨いで行う上では、やはり正本としての .md がローカルマシンにあることが、色々と話を簡単にしてくれる。
 
-今この記事も、移動中のバスの中で Docs を使って書き、Claude の誤字脱字チェックさせ、帰ってから VSCode で修正し、GitHub に Push してビルドして公開した。
+今この記事も、移動中のバスの中で Docs を使って書き、Claude に誤字脱字をチェックさせ、帰ってから VSCode で修正し、GitHub に Push してビルドして公開した。
 
 ずっと、こうなって欲しかった。
 
@@ -134,4 +137,4 @@ Docs で Drive 上の .md が直接編集できる。
 
 「.md が Docs で編集できればなぁ」と長年思ってきたが、本当に来るとは思っていなかった。
 
-小さくてそんなに話題にならないアプデだが、個人的には今年あったベストアプデだったと思う。
+小さくてそんなに話題にならないアプデだが、個人的には今年のベストアプデだったと思う。
