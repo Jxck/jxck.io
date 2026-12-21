@@ -1,4 +1,4 @@
-# [markdown] Google Docs が最強の Markdown エディタになったことで得られた理想の執筆環境
+# [markdown] Google Docs の Markdown サポートで変わる執筆環境
 
 ## Intro
 
