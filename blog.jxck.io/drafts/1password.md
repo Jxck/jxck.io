@@ -6,9 +6,6 @@ LastPass は過去に漏洩をやらかし、Bitwarden にもインシデント�
 
 ところが、ついにインシデントが報告されてしまった。
 
-- November 2026 Security Incident: Technical Analysis | 1Password
-  - https://1password.com/blog/security-incident-technical-analysis-nov-2026
-
 Vault の中身は漏れていないが、あの堅牢な 1Password がどうやられたのかは、かなり興味深い。
 
 ちょうど「最後の脆弱性は人間」という話と「GitHub という単一障害点」という話を書こうとしていた。
@@ -17,8 +14,12 @@ Vault の中身は漏れていないが、あの堅牢な 1Password がどうや
 
 この記事は、[サイバーセキュリティアドベントカレンダー](https://qiita.com/advent-calendar/2026/cyber-security-by-jxck) 7 日目である。
 
+## 攻撃の流れ
 
-## 偽の採用面接
+1Password から詳細なレポートが出たため、これを元に
+
+
+### 偽の採用面接
 
 まず、開発者の 1 人に LinkedIn から採用試験の打診が来て、そこでコーディングテストが実施される。指示された Repo を Clone したら、それがマルウェアだったという手法だ。
 
@@ -26,16 +27,16 @@ Vault の中身は漏れていないが、あの堅牢な 1Password がどうや
 
 そのため「採用面接は自分の端末でやろう!」というのが基本なのだが、実は今回被害にあった 1Password の社員も、自分の端末で実施していた。
 
-ただし、その端末から開発用の Linux マシンへの SSH セッションがあったため、そこから開発マシン内の GitHub CLI のアクセストークンが取られたところから、すべてが始まる。
+ただし、その端末から開発用の Linux マシンへの SSH セッションがあったため、その接続を通じて、開発マシン内の GitHub CLI のアクセストークンが盗まれた。
 
 つまり、ここで問題があったとすれば以下だ。
 
 1. 自分のマシンから開発環境への SSH ができた
-2. 開発マシンの GitHub CLI の Token が秘匿されてなかった
+2. 開発マシンの GitHub CLI の Token が秘匿されていなかった
 
 SSH は確立済みのコネクションを使ったらしいので、1Password 連携を誤って Touch ID で Approve してしまったわけでは無いようだ。
 
-GitHub CLI の Token は、ローカルだと Keychain などに保存されるが、Remote Linux なので、おそらく `~/.config/gh` のファイルに保存されていたのだろう。
+GitHub CLI の Token は、ローカルだと Keychain などに保存されるが、Remote Linux なので、恐らく `~/.config/gh` のファイルに保存されていたのだろう。
 
 また、`gh auth login` で作ったトークンはかなりスコープが広いので、自分で Fine-grained Token を出して環境変数で食わせるような作りになっていると、被害は狭めやすい。
 
@@ -54,11 +55,11 @@ main と release ブランチは保護されていたが、同じ Repo 内の別
 
 盗めた Secrets は複数あるが、Bot 用 PAT や Read-only な AWS の Token など、使えないものも多々あった。だが、GitHub App の Private Key も手に入り、そこにはコードやリリースへの Write 権限が付いていた。
 
-実際、開発者の Token を失効させた後も、攻撃者はこの Private Key が失効される前の間に GitHub へのアクセスを取り戻している。トークンのローテートには開発者以外のトークンも漏らさず実施する必要がある。
+実際、開発者の Token を失効させた後も、攻撃者はこの Private Key が失効する前に GitHub へのアクセスを取り戻している。トークンをローテーションする際は、開発者以外のトークンも対象に含める必要がある。
 
 そもそも、Private Key を Workflow に渡していると、今回のように Workflow の改ざんだけで抜かれてしまう。
 
-GitHub App の Private Key は非常に重要なクレデンシャルなので、読み取り不可な Vault にき、署名専用にするのがベストプラクティスだ。
+GitHub App の Private Key は非常に重要なクレデンシャルなので、鍵を読み出せない Vault に置き、署名専用にするのがベストプラクティスだ。
 
 - Best practices for creating a GitHub App - GitHub Docs
   - https://docs.github.com/en/apps/creating-github-apps/about-creating-github-apps/best-practices-for-creating-a-github-app#private-keys
@@ -74,7 +75,7 @@ PR のマージにレビューを必須にしていても、レビュー前に�
 
 通常は、レビューを経てマージされたコミットに自動で Tag が付く。デプロイ側は「リリース用のタグが指すコミットはレビュー済み」という前提で動いていたが、この Repo の設定ではそれが保証されず、`release/` タグを付けるだけで未レビューのコードが本番に届いてしまった。
 
-リリース用の Workflow 自体が書き換えらているため、デプロイに不要なステップは削られていた。Workflow の中にチェックを書いても、攻撃者はそれを消せてしまうため、もしリリースを止めるゲートを敷くなら、Workflow の外である必要がある。
+リリース用の Workflow 自体が書き換えられているため、デプロイに不要なステップは削られていた。Workflow の中にチェックを書いても、攻撃者はそれを消せてしまうため、リリースを止めるゲートは、Workflow の外に置く必要がある。
 
 本番権限で DB にアクセスできたので、いくつかのテーブルを全件読み出して複数ファイルにし、それを顧客の添付ファイルを保存するストレージに置いて、その URL を取得した。そして、外からごっそりダウンロードしたとのことだ。
 
@@ -108,16 +109,16 @@ GitHub に変なコミットが積まれているため、気づきやすかっ�
 
 本来、Bring your own device していない管理外のマシンは、開発環境に接続できてはならない。
 
-そこでまず、私物 PC からの SSH、つまり企業のサーバに対する外部からのリモートアクセスを塞いだ。
+そこでまず、1Password は社用端末へのリモートアクセスを技術的に塞いだ。
 
-これは、Twingate や Tailscale、Cisco Secure Access のような、ZTNA(Zero Trust Network Access)を入れることで、外からの SSH 自体は Firewall で塞ぎつつ、管理デバイスのみが、認証済みのネットワーク接続上をトンネルして SSH 接続できる構成だろう。
+開発サーバへの SSH が必要な場合は、例えば Twingate や Tailscale、Cisco Secure Access のような ZTNA(Zero Trust Network Access)を使う方法がある。インターネットからの直接接続を Firewall で塞ぎ、許可されたユーザが管理デバイスから接続する場合にだけ SSH を通す構成だ。
 
-次に、開発用 Linux には、必須のセキュリティツールを入れないと社内のリソースにアクセスできないようにしている。
+次に、開発用 Linux に、必須のセキュリティツールを入れないと社内のリソースにアクセスできないようにしている。
 
-恐らく Device Trust を使って、MDM / EDR 周りのセットを強制したと思われる。
+Device Trust を使って、MDM / EDR 周りのセットを強制したと思われる。
 
 - MDM: デバイスの設定やソフトウェアを一元管理する
-- EDR: デバイス上の不審な動きを監視し対応する
+- EDR: デバイス上の不審な動きを監視し、それに対応する
 
 貸与 PC では最初からキッティングされていることも多いが、開発用 Linux までは強制していなかったのかもしれない。
 
@@ -133,11 +134,11 @@ GitHub に変なコミットが積まれているため、気づきやすかっ�
 - 1Password AC #8: 1Password CLI | blog.jxck.io
   - https://blog.jxck.io/entries/2025-11-11/cli.html
 
-従って、隠す方法があり、1Password 社の開発者がそれを使っていないはずはないため、どうやって盗んだのかと思っていた。
+従って、隠す方法があり、1Password 社の開発者がそれを使っていないはずは無いため、どうやって盗んだのかと思っていた。
 
 ところが、今回盗まれた中で重要だったのは GitHub CLI のクレデンシャルだった。
 
-実は GitHub CLI は、Mac なら Keychain などに保管し、盗まれないように隠しているため、1Password に入れる必要すらない。
+実は GitHub CLI は、Mac なら Keychain などに保管し、盗まれないように隠しているため、1Password に入れる必要すら無い。
 
 問題は、ログインしているのが Remote Linux で、そこには Secret Service が無かったことだ。gnome-keyring などを自分で構築しなければ、`~/.config/gh/hosts.yml` に平文で保存されることになる。
 
@@ -151,7 +152,7 @@ GitHub に変なコミットが積まれているため、気づきやすかっ�
 
 ところが、これも問題がある。
 
-まず、`gh` を日常使いしていると、あらゆることを `gh` で行ったり、AI に使わせて自動化したくなり、そのたびに権限不足に阻まれると面倒になる。
+まず、`gh` を日常使いしていると、あらゆることを `gh` で行ったり、AI に使わせて自動化したりしたくなり、そのたびに権限不足に阻まれると面倒になる。
 
 結局、広い権限を付けてしまいがちなのだ。
 
@@ -163,7 +164,7 @@ GitHub に変なコミットが積まれているため、気づきやすかっ�
 
 すると、正規化したら Fine-grained PAT を平文で書くのと同じになってしまう。
 
-この問題は、1Password ユーザなら誰でも一度は思うところだろう。しかし、公式の対案はない。
+この問題は、1Password ユーザなら誰でも一度は思うところだろう。しかし、公式の対案は無い。
 
 - Unlocking cli op sign in via ssh shell | 1Password Community
   - https://www.1password.community/developers-76/unlocking-cli-op-sign-in-via-ssh-shell-1648
@@ -177,15 +178,15 @@ SSH の Remote で実行した `op` コマンドの結果、取得するアイ�
 
 まず、組織共通のタグの保護ルールで、`release/` で始まるタグの作成・変更・削除を、許可されたリリース用の自動化に限った。その自動化も、レビューを経てマージされたコミットにしかタグを付けない。
 
-これは GitHub の Rulesets で実現できる。タグ名のパターンを指定して作成・更新・削除を制限し、Bypass List に入れた GitHub App だけを例外にする構成だ。
+これは GitHub の Rulesets で実現できる。タグ名のパターンを指定して作成・変更・削除を制限し、Bypass List に入れた GitHub App だけを例外にする構成だ。
 
-この組織共通のルール自体も、変更できるのは少数の管理者に限っている。独自のタグパターンを使う Repo も、同じ構造のルールで保護したとしている。
+この組織共通のルール自体を変更できるのも、少数の管理者に限られる。独自のタグパターンを使う Repo も、同じ構造のルールで保護したとしている。
 
 イメージの公開に必要なクレデンシャルは、Workflow から変更できない CI Runner 側の処理で、Job ごとに発行するようにした。Workflow の中に書くと攻撃者に改ざんされるため、Workflow の外にあることに意味がある。
 
 発行対象はデフォルトブランチのレビュー済みコードか、承認された自動化が付けたリリースタグに限り、公開先もその Repo のコンテナイメージに絞っている。
 
-こうした制限をクラウド側で実装する方法の一つに、GitHub Actions の OIDC がある。Repo やブランチなどの情報をクラウド側で検証し、条件に合う Job にだけ、権限を絞った短命トークンを発行できる。1Password は、パッケージ公開の多くで、事件前から OIDC を使っていた。
+こうした制限をクラウド側で実装する方法の 1 つに、GitHub Actions の OIDC がある。Repo やブランチなどの情報をクラウド側で検証し、条件に合う Job にだけ、権限を絞った短命トークンを発行できる。1Password は、パッケージ公開の多くで、事件前から OIDC を使っていた。
 
 - デプロイメントのセキュリティ強化 - GitHub ドキュメント
   - https://docs.github.com/ja/actions/how-tos/secure-your-work/security-harden-deployments
@@ -198,7 +199,7 @@ Environment の Secrets は、その Environment を参照する Job にしか�
 
 これにより、いよいよ「誰か 1 人の GitHub アカウントが侵害されても、簡単にはリリースできない」状態に近づける。
 
-また、これら Rulesets / Environment / Secrets の変更について、Audit Log の監視を強化したらしい。おそらく SIEM 基盤への接続だろう。
+また、これら Rulesets / Environment / Secrets の変更について、Audit Log の監視を強化したらしい。恐らく SIEM 基盤への接続だろう。
 
 これらの設定は、特に目新しくも特別でもない。GitHub も繰り返し啓蒙し、推奨してきたような構成だ。
 
