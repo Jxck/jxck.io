@@ -50,20 +50,22 @@ Repo を Clone して、コードを色々チェックしたり、GitHub API を
 
 その中で、攻撃者は Release Workflow を改ざんし、登録されている Secrets を、マスキングされないようエンコード(base64 的な何か?)して Log 出力するようにした。
 
-main と release ブランチしか保護されていなかったので、別のブランチを作りレビュー無しでマージし、Workflow を実行してログを API からダンプした。
+main と release ブランチは保護されていたが、同じ Repo 内の別ブランチで動く Workflow も Repository Secrets を参照できた。手動実行や PR の作成で、マージ前に改変済みの Workflow が動き、Secrets がログに出てしまった。
 
 盗めた Secrets は複数あるが、Fine-grained PAT や Read-only な AWS の Token など、使えないものも多々あった。だが、GitHub App の Private Key も手に入り、そこには Write や Release の権限が付いていた。
 
-やはり、レビュー無しで PR をマージして Workflow を実行できたあたりは、改善できただろう。
+実際、開発者の Token を失効させた後も、攻撃者はこの Private Key を使って GitHub へのアクセスを取り戻している。
+
+PR のマージにレビューを必須にしていても、レビュー前に動く CI にどの Secrets を渡すかは、別途制限する必要がある。
 
 
 ## Data Leakage
 
 攻撃者は、バックエンドのコードを改ざんして、データベースをダンプする処理と、それを取得する API を仕込む。
 
-ここも Tag の保護が緩かったので、Push とちょっとした修正だけでデプロイに成功してしまった。
+1Password は、マージ前のレビューを組織共通の Ruleset で必須にしていた。一方、デプロイ方法はサービスごとに異なり、リリース用の Tag の保護は各 Repo に任されていた。
 
-ここは、承認されたコードだけが main にマージされ、リリース用のタグは自動化されたワークフローからしか付けられないようにしたい。
+通常は、レビューを経てマージされたコミットに自動で Tag が付く。デプロイ側は「リリース用のタグが指すコミットはレビュー済み」という前提で動いていたが、この Repo の設定ではそれが保証されず、未レビューのコードが本番に届いてしまった。
 
 本番権限で DB にアクセスできたので、全件読み出して複数ファイルにし、それを顧客の添付ファイルを保存するストレージに置いて、その URL を取得した。そして、外からごっそりダウンロードしたとのことだ。
 
@@ -165,20 +167,16 @@ SSH の Remote で実行した `op` コマンドの結果、取得するアイ�
 
 1Password は、今回の件を受け、GitHub の管理も大きく見直している。
 
-まず、静的に登録する Secrets をやめ、OIDC でクラウドへのアクセスに必要な短命トークンを、Job ごとに発行するようにした。
+まず、組織共通のタグの保護ルールで、`release/` で始まるタグの作成・変更・削除を、許可されたリリース用の自動化に限った。その自動化も、レビューを経てマージされたコミットにしかタグを付けない。
 
-これは、GitHub がデプロイセキュリティの強化のための手法として、公式にサポートしているものだ。
+イメージの公開に必要なクレデンシャルは、Workflow から変更できない CI Runner 側の処理で、Job ごとに発行するようにした。発行対象はデフォルトブランチのレビュー済みコードか、承認された自動化が付けたリリースタグに限り、公開先もその Repo のコンテナイメージに絞っている。
+
+こうした制限をクラウド側で実装する方法の一つに、GitHub Actions の OIDC がある。Repo やブランチなどの情報をクラウド側で検証し、条件に合う Job にだけ、権限を絞った短命トークンを発行できる。1Password は、パッケージ公開の多くで、事件前から OIDC を使っていた。
 
 - デプロイメントのセキュリティ強化 - GitHub ドキュメント
   - https://docs.github.com/ja/actions/how-tos/secure-your-work/security-harden-deployments
 
-これにより、Actions を改ざんされ Secrets を盗まれても、その Job でしか使えないようにできる。
-
-また、この OIDC Token は Repo/Branch/Tag/Env などの情報をクレームに持つため、クラウド側で `branch=main`, `tag=release/*` などの条件を検査し、一致しない場合に弾くこともできるようになった。
-
-つまり、リリースは `release/*` タグであることを必須にしたため、タグの保護ルールでユーザの操作では `release/*` タグを付けられなくした。Bypass List で GitHub App のみを許可し、自動化の中でのみリポジトリ自身のイメージに公開されるようにした。
-
-加えて、Repository Secrets にあったリリース用のトークンを、Environment Secrets に移行している。ここも、Deployment Protection Rules で、`branch=main`, `tag=release/*` かつ、指定した Reviewer の Approve を必須にした。
+加えて、Repository Secrets にあった長命のリリース用トークンを、保護された Environment の Secrets に移行している。
 
 あとは、当たり前だが、あらゆる権限(User, Token, Actions etc)の棚卸しだ。
 
