@@ -186,7 +186,7 @@ SSH の Remote で実行した `op` コマンドの結果、取得するアイ�
 
 これらの設定は、特に目新しくも特別でもない。GitHub も繰り返し啓蒙し、推奨してきたような構成だ。
 
-といっても、組織が大きく Repo や User が多いと、徹底するのは難しいだろう。こうした設定周りについては、Posture Management 系のツール(Zizmor, Legitify etc)を使った対策も考えたい。
+といっても、組織が大きく Repo や User が多いと、徹底するのは難しいだろう。こうした設定の漏れを検出するには Legitify のような Posture Management 系のツールが、Workflow 自体の問題を検出するには zizmor のような静的解析ツールが使える。
 
 
 ## Outro
