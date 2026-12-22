@@ -1,4 +1,4 @@
-# 1Password はどうやって侵害されたのか、そこから学ぶこと
+# [github][1password][security] 1Password はどうやって侵害されたのか、そこから学ぶこと
 
 ## Intro
 
@@ -14,9 +14,13 @@ Vault の中身は漏れていないが、あの堅牢な 1Password がどうや
 
 この記事は、[サイバーセキュリティアドベントカレンダー](https://qiita.com/advent-calendar/2026/cyber-security-by-jxck) 7 日目である。
 
+
 ## 攻撃の流れ
 
-1Password から詳細なレポートが出たため、これを元に
+1Password から詳細なレポートが出たため、これを元に流れを見ていく。
+
+- November 2026 Security Incident: Technical Analysis | 1Password
+  - https://1password.com/blog/security-incident-technical-analysis-nov-2026
 
 
 ### 偽の採用面接
@@ -27,7 +31,7 @@ Vault の中身は漏れていないが、あの堅牢な 1Password がどうや
 
 そのため「採用面接は自分の端末でやろう!」というのが基本なのだが、実は今回被害にあった 1Password の社員も、自分の端末で実施していた。
 
-ただし、その端末から開発用の Linux マシンへの SSH セッションがあったため、その接続を通じて、開発マシン内の GitHub CLI のアクセストークンが盗まれた。
+ただし、その端末から開発用の Linux マシンへの SSH セッションがあったため、そこから開発マシン内の GitHub CLI のアクセストークンが取られたところから、すべてが始まる。
 
 つまり、ここで問題があったとすれば以下だ。
 
@@ -43,7 +47,7 @@ GitHub CLI の Token は、ローカルだと Keychain などに保存される�
 一方、SSH した先の Token は、意外と上手く隠せないことがある。1Password もローカルの Touch ID ではアンロックできないので、いちいち Master Password を入れたり、Service Account を作ったりしないといけない。
 
 
-## Workflow の侵害
+### Workflow の侵害
 
 次に攻撃者は、盗んだ Token で何ができるか、色々と探り始めた。
 
@@ -59,7 +63,7 @@ main と release ブランチは保護されていたが、同じ Repo 内の別
 
 そもそも、Private Key を Workflow に渡していると、今回のように Workflow の改ざんだけで抜かれてしまう。
 
-GitHub App の Private Key は非常に重要なクレデンシャルなので、鍵を読み出せない Vault に置き、署名専用にするのがベストプラクティスだ。
+GitHub App の Private Key は非常に重要なクレデンシャルなので、読み出し不可な Vault に置き、署名専用にするのがベストプラクティスだ。
 
 - Best practices for creating a GitHub App - GitHub Docs
   - https://docs.github.com/en/apps/creating-github-apps/about-creating-github-apps/best-practices-for-creating-a-github-app#private-keys
@@ -67,15 +71,15 @@ GitHub App の Private Key は非常に重要なクレデンシャルなので�
 PR のマージにレビューを必須にしていても、レビュー前に動く CI にどの Secrets を渡すかは、別途制限する必要がある。
 
 
-## Data Leakage
+### Data Leakage
 
 攻撃者は、バックエンドのコードを改ざんして、データベースをダンプする処理と、それを取得する API を仕込む。
 
-1Password は、マージ前のレビューを組織共通の Ruleset で必須にしていた。一方、デプロイ方法はサービスごとに異なり、リリース用の Tag の保護は各 Repo に任されていた。
+1Password は、マージ前のレビューを組織共通の Ruleset で必須にしていた。一方、デプロイ方法はサービスごとに異なり、リリース用のタグの保護は各 Repo に任されていた。
 
-通常は、レビューを経てマージされたコミットに自動で Tag が付く。デプロイ側は「リリース用のタグが指すコミットはレビュー済み」という前提で動いていたが、この Repo の設定ではそれが保証されず、`release/` タグを付けるだけで未レビューのコードが本番に届いてしまった。
+通常は、レビューを経てマージされたコミットに自動でタグが付く。デプロイ側は「リリース用のタグが指すコミットはレビュー済み」という前提で動いていたが、この Repo の設定ではそれが保証されず、`release/` タグを付けるだけで未レビューのコードが本番に届いてしまった。
 
-リリース用の Workflow 自体が書き換えられているため、デプロイに不要なステップは削られていた。Workflow の中にチェックを書いても、攻撃者はそれを消せてしまうため、リリースを止めるゲートは、Workflow の外に置く必要がある。
+リリース用の Workflow 自体が書き換えられているため、デプロイに不要なステップは削られていた。Workflow の中にチェックを書いても、攻撃者はそれを消せてしまうため、もしリリースを止めるゲートを置くなら、Workflow の外である必要がある。
 
 本番権限で DB にアクセスできたので、いくつかのテーブルを全件読み出して複数ファイルにし、それを顧客の添付ファイルを保存するストレージに置いて、その URL を取得した。そして、外からごっそりダウンロードしたとのことだ。
 
@@ -109,16 +113,16 @@ GitHub に変なコミットが積まれているため、気づきやすかっ�
 
 本来、Bring your own device していない管理外のマシンは、開発環境に接続できてはならない。
 
-そこでまず、1Password は社用端末へのリモートアクセスを技術的に塞いだ。
+そこでまず、私物 PC からの SSH、つまり企業のサーバに対する外部からのリモートアクセスを塞いだ。
 
-開発サーバへの SSH が必要な場合は、例えば Twingate や Tailscale、Cisco Secure Access のような ZTNA(Zero Trust Network Access)を使う方法がある。インターネットからの直接接続を Firewall で塞ぎ、許可されたユーザが管理デバイスから接続する場合にだけ SSH を通す構成だ。
+これは、Twingate や Tailscale、Cisco Secure Access のような ZTNA(Zero Trust Network Access)を入れることで、外からの SSH 自体は Firewall で塞ぎつつ、管理デバイスのみが、認証済みのネットワーク接続上をトンネルして SSH 接続できる構成だろう。
 
-次に、開発用 Linux に、必須のセキュリティツールを入れないと社内のリソースにアクセスできないようにしている。
+次に、開発用 Linux に必須のセキュリティツールを入れないと社内のリソースにアクセスできないようにしている。
 
-Device Trust を使って、MDM / EDR 周りのセットを強制したと思われる。
+恐らく Device Trust を使って、MDM / EDR 周りのセットを強制したと思われる。
 
 - MDM: デバイスの設定やソフトウェアを一元管理する
-- EDR: デバイス上の不審な動きを監視し、それに対応する
+- EDR: デバイス上の不審な動きを監視し対応する
 
 貸与 PC では最初からキッティングされていることも多いが、開発用 Linux までは強制していなかったのかもしれない。
 
@@ -134,11 +138,11 @@ Device Trust を使って、MDM / EDR 周りのセットを強制したと思わ
 - 1Password AC #8: 1Password CLI | blog.jxck.io
   - https://blog.jxck.io/entries/2025-11-11/cli.html
 
-従って、隠す方法があり、1Password 社の開発者がそれを使っていないはずは無いため、どうやって盗んだのかと思っていた。
+従って、隠す方法があり、1Password 社の開発者がそれを使っていないはずはないため、どうやって盗んだのかと思っていた。
 
 ところが、今回盗まれた中で重要だったのは GitHub CLI のクレデンシャルだった。
 
-実は GitHub CLI は、Mac なら Keychain などに保管し、盗まれないように隠しているため、1Password に入れる必要すら無い。
+実は GitHub CLI は、Mac なら Keychain などに保管し、盗まれないように隠しているため、1Password に入れる必要すらない。
 
 問題は、ログインしているのが Remote Linux で、そこには Secret Service が無かったことだ。gnome-keyring などを自分で構築しなければ、`~/.config/gh/hosts.yml` に平文で保存されることになる。
 
@@ -152,7 +156,7 @@ Device Trust を使って、MDM / EDR 周りのセットを強制したと思わ
 
 ところが、これも問題がある。
 
-まず、`gh` を日常使いしていると、あらゆることを `gh` で行ったり、AI に使わせて自動化したりしたくなり、そのたびに権限不足に阻まれると面倒になる。
+まず、`gh` を日常使いしていると、あらゆることを `gh` で行ったり、AI に使わせて自動化したくなり、そのたびに権限不足に阻まれると面倒になる。
 
 結局、広い権限を付けてしまいがちなのだ。
 
@@ -180,7 +184,7 @@ SSH の Remote で実行した `op` コマンドの結果、取得するアイ�
 
 これは GitHub の Rulesets で実現できる。タグ名のパターンを指定して作成・変更・削除を制限し、Bypass List に入れた GitHub App だけを例外にする構成だ。
 
-この組織共通のルール自体を変更できるのも、少数の管理者に限られる。独自のタグパターンを使う Repo も、同じ構造のルールで保護したとしている。
+この組織共通のルール自体も、変更できるのは少数の管理者に限っている。独自のタグパターンを使う Repo も、同じ構造のルールで保護したとしている。
 
 イメージの公開に必要なクレデンシャルは、Workflow から変更できない CI Runner 側の処理で、Job ごとに発行するようにした。Workflow の中に書くと攻撃者に改ざんされるため、Workflow の外にあることに意味がある。
 
