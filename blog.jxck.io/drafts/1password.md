@@ -135,7 +135,7 @@ GitHub に変なコミットが積まれているため、気づきやすかっ�
 
 また、`gh auth login` で生成されるトークンは、権限が非常に広い。
 
-![GitHub CLI の Token の Scope](github-cli-token-scope.png)
+![GitHub CLI の Token の Scope](github-cli-token-scope.png#480x277)
 
 この権限を狭めるには、自分で権限を絞った Fine-grained PAT を発行し、`gh auth login` する代わりに、`GH_TOKEN` で渡すのが筋となる。
 
