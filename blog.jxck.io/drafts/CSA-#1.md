@@ -14,3 +14,5 @@
 5. 漏洩したことに気づく技術
 6. WAF の時代
 7. サイバー攻撃保険
+8. SIEM
+9. Posture Management
