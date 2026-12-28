@@ -11,15 +11,15 @@ Web は誰のものでもなく、誰でも無料で使える。
 
 ## 寄付結果
 
-予算を $1000 とし、 1 件につき $10 を基本として寄付していく運用だ。
+予算を $500 とし、 $10 を基本として 50 件目安に寄付対象を探していく運用だ。
 
-寄付対象を AI で探しやすくなったため、対象を大幅に増やした結果、47 件の実施となった。
+寄付対象を AI で探しやすくなったため、対象を大幅に増やした結果以下のようになった。
 
 ```
-$10 x 45 + £10 + €10 = ¥77,007
+$10 x 48 + £10 + €10 = 約 ¥80,500 ($1 = ¥160 で換算)
 ```
 
-去年、一度に寄付しすぎてカードが止まったため、AI に数日に分けた実施を指示した。
+前回、一度に寄付しすぎてカードが止まったため、AI に数日に分けた実施を指示した。
 
 
 ## 継続寄付先
@@ -42,15 +42,15 @@ $10 x 45 + £10 + €10 = ¥77,007
   - https://donorbox.org/ladybird
 - Vivaldi
   - https://login.vivaldi.net/profile/donations
+- Servo
+  - https://opencollective.com/servo
+  - 前回は Verso だったが終了したので代替
 - OWASP
   - https://owasp.org/donate/
 - Let's Encrypt
   - https://letsencrypt.org/ja/donate/
 - Internet Archive
   - https://archive.org/donate/
-- Servo
-  - https://opencollective.com/servo
-  - 去年は Verso だったが終了したので代替
 - Open Web Docs
   - https://opencollective.com/open-web-docs
 - HTTP Archive
@@ -81,12 +81,12 @@ $10 x 45 + £10 + €10 = ¥77,007
 
 - Node.js
   - https://opencollective.com/nodejs
+- Rust Foundation
+  - https://github.com/sponsors/rustfoundation
 - Boa
   - https://opencollective.com/boa
   - Rust で書かれた JavaScript エンジン
   - V8 の Temporal でも使われる temporal_rs の開発元
-- Rust Foundation
-  - https://github.com/sponsors/rustfoundation
 - Gosub
   - https://github.com/sponsors/gosub-io
   - Rust でゼロから開発しているブラウザエンジン
@@ -105,7 +105,7 @@ $10 x 45 + £10 + €10 = ¥77,007
   - デジタル上の権利を擁護する団体で、Certbot の開発元
 - OpenSSL Foundation
   - https://openssl.foundation/donate/ways-to-give
-  - 前回は GHS のエラーで断念
+  - 前回は GitHub Sponsors のエラーで断念
 - OpenJS Foundation
   - https://opencollective.com/openjs
   - 前回は個人寄付不可として断念
@@ -119,12 +119,16 @@ $10 x 45 + £10 + €10 = ¥77,007
   - https://opencollective.com/babel
 - webpack
   - https://opencollective.com/webpack
+- Preact
+  - https://opencollective.com/preact
 - e18e
   - https://opencollective.com/e18e
 - Zod
   - https://opencollective.com/zod
 - Valibot
   - https://opencollective.com/valibot
+- Ajv
+  - https://opencollective.com/ajv
 - curl
   - https://opencollective.com/curl
 - Selenium
@@ -133,19 +137,16 @@ $10 x 45 + £10 + €10 = ¥77,007
   - https://opencollective.com/webdriverio
 - Mock Service Worker
   - https://opencollective.com/mswjs
-- Homebrew
-  - https://opencollective.com/homebrew
 - ESLint
   - https://opencollective.com/eslint
 - Stylelint
   - https://opencollective.com/stylelint
 - Biome
   - https://opencollective.com/biome
+- Prettier
+  - https://opencollective.com/prettier
 - FFmpeg
   - https://github.com/sponsors/FFmpeg
-- Aqua
-  - https://github.com/sponsors/aquaproj
-  - mise のバックエンドのバージョンマネージャ
 - Can I use
   - https://github.com/sponsors/Fyrd
 - tannerlinsley
@@ -154,12 +155,6 @@ $10 x 45 + £10 + €10 = ¥77,007
 - marijnh
   - https://github.com/sponsors/marijnh
   - ProseMirror, CodeMirror の開発者
-- woodruffw
-  - https://github.com/sponsors/woodruffw
-  - zizmor の作者で brew のメンテナでもある
-- jdx
-  - https://github.com/sponsors/jdx
-  - mise の開発者
 
 
 ### Security
@@ -172,9 +167,16 @@ $10 x 45 + £10 + €10 = ¥77,007
 
 ## 除外
 
+AI で集めたところリストがかなり膨らんだが、そのなかで寄付できなかったもの、しなかったものもある。
+
+来年以降の備忘録として、そのリストも残しておく。
+
+なお、以下では Open Collective を OC と略す。
+
+
 ### 寄付先なし
 
-寄付先がみつけられなかった、もしくは会員制度で運営されているもの。
+寄付先が見つけられなかった、もしくは会員制度で運営されているもの。
 
 - WAI / WebDX / Sustainable Web IG / Open UI
   - W3C に含む
@@ -224,11 +226,9 @@ $10 x 45 + £10 + €10 = ¥77,007
 - Browser Company (Arc / Dia)
   - Atlassian が買収
 - Vue.js
-  - Cloudflare がサポート
-  - OC の年間収入も約 $171,000
+  - 作者の Evan You が Cloudflare に所属
 - Svelte
   - Vercel がサポート
-  - OC の残高も約 $76,000
 - Nuxt
   - 開発を支えていた NuxtLabs が Vercel に合流し、Vercel がサポート
   - Nuxt 自体は独立したプロジェクトのまま
@@ -246,8 +246,6 @@ $10 x 45 + £10 + €10 = ¥77,007
 - Browserslist
   - Evil Martians がサポート
   - 寄付金も同社へ移されている (2026-11 に約 $22,000)
-- SWC
-  - Vercel がサポート
 - Rstack (Rspack / Rsbuild / Rslib / Rspress / Rsdoctor / Rstest / Rslint)
   - ByteDance がサポート
 - Hono
@@ -256,7 +254,7 @@ $10 x 45 + £10 + €10 = ¥77,007
   - Platformatic がサポート
 - Eleventy (11ty / Build Awesome)
   - Font Awesome がサポート
-  - Build Awesome に改名され、有償版が出る予定
+  - v4 から Build Awesome に改名され、有償版も出る予定
   - OC の残高も約 $130,000 あり、2026 年も収入が支出を上回っている
 - DOMPurify
   - Cure53 がサポート
@@ -274,24 +272,16 @@ $10 x 45 + £10 + €10 = ¥77,007
 
 ### プール金
 
-主に Open Collective が使われておらずプール金も多いため、寄付の優先度を下げたもの。
+Open Collective の資金がほとんど使われておらず、残高も多いため、寄付の優先度を下げたもの。
 
 - Parcel / Lightning CSS
   - https://opencollective.com/parcel
   - OC 残高 $58,000
   - 2021 年 4 月以降の支出は $1,000 が 2 回だけ
-- Preact
-  - https://opencollective.com/preact
-  - OC 残高 $185,000
-  - 2026 年の支出は約 $52,900
 - unified (remark / rehype)
   - https://opencollective.com/unified
   - OC 残高 $43,000
   - 2026 年の支出なし
-- Ajv
-  - https://opencollective.com/ajv
-  - OC 残高 $34,000
-  - 2026 年の支出は約 $9,500
 - Electron
   - https://opencollective.com/electron
   - OC 残高 $77,800
@@ -308,10 +298,6 @@ $10 x 45 + £10 + €10 = ¥77,007
   - https://opencollective.com/jest
   - OC 残高 $106,200
   - 2026 年の支出なし
-- Prettier
-  - https://opencollective.com/prettier
-  - OC 残高 $75,200
-  - 2026 年の支出は約 $39,300
 - Rollup
   - https://opencollective.com/rollup
   - OC 残高 $60,700
@@ -320,15 +306,30 @@ $10 x 45 + £10 + €10 = ¥77,007
   - https://opencollective.com/yarnpkg
   - OC 残高 $37,300
   - 2026 年の支出は約 $470
+- SWC
+  - https://opencollective.com/swc
+  - OC 残高 $22,200
+  - 2026 年の支出は約 $3,400
+
 
 ## Outro
 
-「OSS に寄付をする」という文脈は、開発の継続性を維持するために、開発者をサポートするという文脈があった。
+組織に対する寄付については、そこまで前回と大きな差はない。
 
-しかし、実際のところ寄付だけで開発を継続するのは難しく、大手のベンダーに買収される方が、開発者も利用者も安心できる。そして、昨今は Cloudflare を中心にそれが進んでいる。
+一方 OSS の方は、色々と候補を刷新した。
 
-また、 Open Collective に寄付をしても、それを適切に分配するのもまた難しい。誰がいくらもらうのか、どういう基準で分けるのかといったことも、開発者同志が考える必要があり、結果的にプールされただけで分配されてないものも多い。そう見えるところは対象から外し、より小さいところを候補に入れることにした。
+そもそも「OSS に寄付をする」という行為には、開発の継続性を維持するために、開発者をサポートするという文脈があった。
 
-すべてはカバーできないため、自分が気にしているプロジェクトや、気にしている団体を中心にした。
+しかし、実際のところ寄付だけで開発を継続するのは難しく、大手のベンダーに買収される方が、開発者も利用者も安心できる。そして、昨今は Cloudflare を中心にそれが進んだ。
 
-毎年見直しつつ
+小さいプロジェクトは GitHub Sponsors か Open Collective が基本だ。
+
+しかし寄付をしても、それを適切に分配するのもまた難しい。
+
+誰がいくらもらうのか、どういう基準で分けるのかといったことも、開発者同士が考える必要がある。結果的にプールされただけで分配されていないものも多く、Open Collective ではそこも可視化される。
+
+そもそも見つけたもの全部には寄付できないため、フィルターとして、資金が循環していなさそうに見えるところは対象から外し、より小さいところや、資金が回っているところを優先するようにした。
+
+この取り組みは、寄付そのものよりも、自分がどんな貢献に囲まれているかを棚卸しし、再確認する目的が強い。
+
+その意味でも、円安の影響をもろに受けるが、毎年見直しつつ、できる範囲で続けて行きたい。
