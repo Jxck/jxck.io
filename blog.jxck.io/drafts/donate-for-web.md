@@ -11,45 +11,49 @@ Web は誰のものでもなく、誰でも無料で使える。
 
 ## 寄付結果
 
-寄付対象を AI で探しやすくなったため、対象を大幅に増やした。
+予算を $1000 とし、 1 件につき $10 を基本として寄付していく運用だ。
 
-1 件につき $10 を基本とし、結果は以下になった。
+寄付対象を AI で探しやすくなったため、対象を大幅に増やした結果、47 件の実施となった。
 
+```
 $10 x 45 + £10 + €10 = ¥77,007
+```
+
+去年、一度に寄付しすぎてカードが止まったため、AI に数日に分けた実施を指示した。
 
 
 ## 継続寄付先
 
-1. ISOC
+- ISOC
   - https://www.internetsociety.org/donate/
-2. IETF
+- IETF
   - https://www.ietf.org/support-us/donate/
-3. IEEE
+- IEEE
   - https://life.ieee.org/get-involved/donate/
-4. W3C
+- W3C
   - https://www.w3.org/support-us/donate/
-5. Unicode
+- Unicode
   - https://home.unicode.org/donation/
-6. Apache Software Foundation
+- Apache Software Foundation
   - https://donate.apache.org/
-7. Mozilla
+- Mozilla
   - https://www.mozillafoundation.org/en/donate/
-8. Ladybird
+- Ladybird
   - https://donorbox.org/ladybird
-9. Servo
+- Vivaldi
+  - https://login.vivaldi.net/profile/donations
+- OWASP
+  - https://owasp.org/donate/
+- Let's Encrypt
+  - https://letsencrypt.org/ja/donate/
+- Internet Archive
+  - https://archive.org/donate/
+- Servo
   - https://opencollective.com/servo
   - 去年は Verso だったが終了したので代替
-10. Vivaldi
-  - https://login.vivaldi.net/profile/donations
-11. Open Web Docs
+- Open Web Docs
   - https://opencollective.com/open-web-docs
-12. OWASP
-  - https://owasp.org/donate/
-13. Let's Encrypt
-  - https://letsencrypt.org/ja/donate/
-14. Internet Archive
-  - https://archive.org/donate/
-15. HTTP Archive
+- HTTP Archive
   - https://opencollective.com/httparchive
 
 
@@ -57,17 +61,17 @@ $10 x 45 + £10 + €10 = ¥77,007
 
 ### a11y, s12y
 
-1. NVDA
+- NVDA
   - https://github.com/sponsors/nvaccess
   - NV Access が開発する、Windows 向けのオープンソースのスクリーンリーダー
-2. NVDA 日本語チーム
+- NVDA 日本語チーム
   - https://github.com/sponsors/nvdajp
   - NVDA 日本語版の開発と、本家の開発や翻訳に参加しているボランティアチーム
-3. Accessibility Compat Data (ACD)
+- Accessibility Compat Data (ACD)
   - https://opencollective.com/acd
   - £10
   - Web の機能が支援技術で使えるかを、ブラウザごとに記録する互換性データ
-4. Green Web Foundation
+- Green Web Foundation
   - https://www.thegreenwebfoundation.org/donate/
   - €10
   - CO2.js の開発元
@@ -75,92 +79,102 @@ $10 x 45 + £10 + €10 = ¥77,007
 
 ### Runtime
 
-1. Node.js
+- Node.js
   - https://opencollective.com/nodejs
-2. Rust Foundation
-  - https://github.com/sponsors/rustfoundation
-3. Gosub
-  - https://github.com/sponsors/gosub-io
-  - Rust でゼロから開発しているブラウザエンジン
-4. Nova
-  - https://github.com/sponsors/aapoalas
-  - Rust で書かれた JavaScript エンジン
-5. Boa
+- Boa
   - https://opencollective.com/boa
   - Rust で書かれた JavaScript エンジン
   - V8 の Temporal でも使われる temporal_rs の開発元
+- Rust Foundation
+  - https://github.com/sponsors/rustfoundation
+- Gosub
+  - https://github.com/sponsors/gosub-io
+  - Rust でゼロから開発しているブラウザエンジン
+- Nova
+  - https://github.com/sponsors/aapoalas
+  - Rust で書かれた JavaScript エンジン
 
 
 ### Foundation
 
-1. Open Web Advocacy
+- Open Web Advocacy
   - https://open-web-advocacy.org/donate/
   - iOS のブラウザ競争などを規制当局に働きかける団体
-2. OpenJS Foundation
-  - https://opencollective.com/openjs
-  - 前回は個人寄付不可として断念
-3. EFF
+- EFF
   - https://supporters.eff.org/donate/
   - デジタル上の権利を擁護する団体で、Certbot の開発元
-4. OpenSSL Foundation
+- OpenSSL Foundation
   - https://openssl.foundation/donate/ways-to-give
   - 前回は GHS のエラーで断念
+- OpenJS Foundation
+  - https://opencollective.com/openjs
+  - 前回は個人寄付不可として断念
 
 
 ### Tools/Framework
 
-1. pnpm
+- pnpm
   - https://opencollective.com/pnpm
-2. Babel
+- Babel
   - https://opencollective.com/babel
-3. e18e
+- webpack
+  - https://opencollective.com/webpack
+- e18e
   - https://opencollective.com/e18e
-4. Zod
+- Zod
   - https://opencollective.com/zod
-5. Valibot
+- Valibot
   - https://opencollective.com/valibot
-6. curl
+- curl
   - https://opencollective.com/curl
-7. FFmpeg
-  - https://github.com/sponsors/FFmpeg
-8. Selenium
+- Selenium
   - https://opencollective.com/selenium
-9. WebdriverIO
+- WebdriverIO
   - https://opencollective.com/webdriverio
-10. Aqua
+- Mock Service Worker
+  - https://opencollective.com/mswjs
+- Homebrew
+  - https://opencollective.com/homebrew
+- ESLint
+  - https://opencollective.com/eslint
+- Stylelint
+  - https://opencollective.com/stylelint
+- Biome
+  - https://opencollective.com/biome
+- FFmpeg
+  - https://github.com/sponsors/FFmpeg
+- Aqua
   - https://github.com/sponsors/aquaproj
   - mise のバックエンドのバージョンマネージャ
-11. Can I use
+- Can I use
   - https://github.com/sponsors/Fyrd
-12. Stylelint
-  - https://opencollective.com/stylelint
-13. Biome
-  - https://opencollective.com/biome
-14. tannerlinsley
+- tannerlinsley
   - https://github.com/sponsors/tannerlinsley
   - TanStack 開発者
-15. marijnh
+- marijnh
   - https://github.com/sponsors/marijnh
   - ProseMirror, CodeMirror の開発者
-16. woodruffw
+- woodruffw
   - https://github.com/sponsors/woodruffw
   - zizmor の作者で brew のメンテナでもある
-17. jdx
+- jdx
   - https://github.com/sponsors/jdx
   - mise の開発者
 
 
 ### Security
 
-1. Have I Been Pwned
+- Have I Been Pwned
   - https://haveibeenpwned.com/Donate
-2. WireGuard
+- WireGuard
   - https://www.wireguard.com/donations/
 
 
 ## 除外
 
 ### 寄付先なし
+
+寄付先がみつけられなかった、もしくは会員制度で運営されているもの。
 
 - WAI / WebDX / Sustainable Web IG / Open UI
   - W3C に含む
@@ -192,6 +206,8 @@ $10 x 45 + £10 + €10 = ¥77,007
 
 
 ### 企業サポート
+
+企業の買収やサポートにより、開発資金が安定しているもの。
 
 - Vite / Vitest / Oxc / Rolldown
   - 開発元の VoidZero を Cloudflare が買収
@@ -256,9 +272,9 @@ $10 x 45 + £10 + €10 = ¥77,007
   - クラファンで目標 $6,000 調達済み
 
 
-### OC ストック
+### プール金
 
-主に OC のストックが多く、寄付の優先度的を下げたもの。
+主に Open Collective が使われておらずプール金も多いため、寄付の優先度を下げたもの。
 
 - Parcel / Lightning CSS
   - https://opencollective.com/parcel
@@ -267,6 +283,7 @@ $10 x 45 + £10 + €10 = ¥77,007
 - Preact
   - https://opencollective.com/preact
   - OC 残高 $185,000
+  - 2026 年の支出は約 $52,900
 - unified (remark / rehype)
   - https://opencollective.com/unified
   - OC 残高 $43,000
@@ -274,9 +291,7 @@ $10 x 45 + £10 + €10 = ¥77,007
 - Ajv
   - https://opencollective.com/ajv
   - OC 残高 $34,000
-- Homebrew
-  - https://opencollective.com/homebrew
-  - OC 残高 $130,000
+  - 2026 年の支出は約 $9,500
 - Electron
   - https://opencollective.com/electron
   - OC 残高 $77,800
@@ -288,26 +303,32 @@ $10 x 45 + £10 + €10 = ¥77,007
 - axios
   - https://opencollective.com/axios
   - OC 残高 $214,700
+  - 2026 年の支出は約 $12,300
 - Jest
   - https://opencollective.com/jest
   - OC 残高 $106,200
   - 2026 年の支出なし
-- webpack
-  - https://opencollective.com/webpack
-  - OC 残高 $89,700
-- ESLint
-  - https://opencollective.com/eslint
-  - OC 残高 $89,100
 - Prettier
   - https://opencollective.com/prettier
   - OC 残高 $75,200
+  - 2026 年の支出は約 $39,300
 - Rollup
   - https://opencollective.com/rollup
   - OC 残高 $60,700
+  - 2026 年の支出は約 $3,800
 - Yarn
   - https://opencollective.com/yarnpkg
   - OC 残高 $37,300
-- Mock Service Worker
-  - https://opencollective.com/mswjs
-  - OC 残高 $9,700
-  - 2026 年の支出は約 $2,100
+  - 2026 年の支出は約 $470
+
+## Outro
+
+「OSS に寄付をする」という文脈は、開発の継続性を維持するために、開発者をサポートするという文脈があった。
+
+しかし、実際のところ寄付だけで開発を継続するのは難しく、大手のベンダーに買収される方が、開発者も利用者も安心できる。そして、昨今は Cloudflare を中心にそれが進んでいる。
+
+また、 Open Collective に寄付をしても、それを適切に分配するのもまた難しい。誰がいくらもらうのか、どういう基準で分けるのかといったことも、開発者同志が考える必要があり、結果的にプールされただけで分配されてないものも多い。そう見えるところは対象から外し、より小さいところを候補に入れることにした。
+
+すべてはカバーできないため、自分が気にしているプロジェクトや、気にしている団体を中心にした。
+
+毎年見直しつつ
