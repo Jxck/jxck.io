@@ -9,5 +9,19 @@ Environment=NODE_ENV=production PORT=6000 SERVER=/home/jxck/server
 WorkingDirectory=/home/jxck/develop/jxck.io/ws.jxck.io
 ExecStart=/home/jxck/.local/share/mise/installs/node/latest/bin/node server.js
 
+# 1024 以上の port で listen するだけなので root は不要
+User=jxck
+# setuid などによる昇格を禁止する (sudo / su も効かなくなる)
+NoNewPrivileges=true
+# /dev /proc /sys 以外の全体を読み取り専用にする
+ProtectSystem=strict
+# 他のプロセスと共有しない、書き込み可能な専用の /tmp を使う
+PrivateTmp=true
+# /home を空にして ~/.ssh などを隠し、実行に必要な node とリポジトリだけを
+# 読み取り専用で見せる。~/ 配下の他の場所を使う場合はここに追加する
+ProtectHome=tmpfs
+BindReadOnlyPaths=/home/jxck/.local/share/mise/installs/node
+BindReadOnlyPaths=/home/jxck/develop/jxck.io
+
 [Install]
 WantedBy=multi-user.target

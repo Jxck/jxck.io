@@ -3,19 +3,37 @@ Description=jxck.io
 After=network.target nss-lookup.target
 
 [Service]
+# h2o は -m daemon で自ら background に回るため、main process は PIDFile で追跡する
+# (h2o.conf の pid-file と同じ場所を指す)
 Type=forking
+PIDFile=/home/jxck/develop/jxck.io/.h2o/pid/h2o.pid
 Restart=always
 RestartSec=5
+
+# 接続ごとに fd を使うため、既定値より上げておく
 LimitNOFILE=65535
-ProtectSystem=full
-NoNewPrivileges=true
-Environment=PATH=/home/linuxbrew/.linuxbrew/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-PIDFile=/home/jxck/develop/jxck.io/.h2o/pid/h2o.pid
+# CGI が使う ruby は mise にあり、systemd の既定の PATH では見つからない
+# linuxbrew は、mise の ruby がない場合の予備
+Environment=PATH=/home/jxck/.local/share/mise/installs/ruby/latest/bin:/home/linuxbrew/.linuxbrew/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+# h2o.conf 内の相対パスの基準になる
 WorkingDirectory=/home/jxck/develop/jxck.io
+# 起動前に h2o.conf の syntax check を行う
 ExecStartPre=/home/jxck/develop/jxck.io/.h2o/local/bin/h2o -c h2o.conf -t
 ExecStart=/home/jxck/develop/jxck.io/.h2o/local/bin/h2o -c h2o.conf -m daemon
+# 設定と証明書を読み直す (certbot の deploy hook からも呼ばれる)
 ExecReload=/bin/kill -s HUP $MAINPID
 ExecStop=/bin/kill -s TERM $MAINPID
+
+# 80 / 443 の bind と証明書の秘密鍵の読み込みに root が必要なため、User= は指定しない。
+# リクエストの処理は、h2o.conf の user: jxck で降格してから行われる
+#
+# setuid などによる昇格を禁止する (sudo / su も効かなくなる)
+NoNewPrivileges=true
+# /usr /boot /etc を読み取り専用にする。
+# ログ、pid、CGI の出力をリポジトリ配下などに書くため、strict にはしていない
+ProtectSystem=full
+# CGI も jxck で動くため、SSH 鍵を見えなくする (先頭の - は、存在しない場合に無視する指定)
+InaccessiblePaths=-/home/jxck/.ssh
 
 [Install]
 WantedBy=multi-user.target
