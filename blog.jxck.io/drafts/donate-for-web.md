@@ -11,7 +11,7 @@ Web は誰のものでもなく、誰でも無料で使える。
 
 ## 寄付結果
 
-予算を $500 とし、 $10 を基本として 50 件目安に寄付対象を探していく運用だ。
+予算を $500 とし、$10 を基本として 50 件目安に寄付対象を探していく運用だ。
 
 寄付対象を AI で探しやすくなったため、対象を大幅に増やした結果以下のようになった。
 
@@ -171,8 +171,6 @@ AI で集めたところリストがかなり膨らんだが、そのなかで�
 
 来年以降の備忘録として、そのリストも残しておく。
 
-なお、以下では Open Collective を OC と略す。
-
 
 ### 寄付先なし
 
@@ -212,26 +210,24 @@ AI で集めたところリストがかなり膨らんだが、そのなかで�
 企業の買収やサポートにより、開発資金が安定しているもの。
 
 - Vite / Vitest / Oxc / Rolldown
-  - 開発元の VoidZero を Cloudflare が買収
+  - VoidZero を Cloudflare が買収
 - Remix / React Router
   - 開発チームごと Shopify が買収
-  - React Router は OC の残高も約 $48,600 あり、2026 年の支出なし
 - Astro
   - Cloudflare が買収
 - Bun
   - Anthropic が買収
 - Deno
-  - チーム全員が Cloudflare に移籍
+  - 開発チームが Cloudflare に移籍
   - 開発終了予定
 - Browser Company (Arc / Dia)
   - Atlassian が買収
 - Vue.js
-  - 作者の Evan You が Cloudflare に所属
+  - Evan You が Cloudflare に所属
 - Svelte
   - Vercel がサポート
 - Nuxt
-  - 開発を支えていた NuxtLabs が Vercel に合流し、Vercel がサポート
-  - Nuxt 自体は独立したプロジェクトのまま
+  - 開発チームが Vercel に移籍
 - SolidJS
   - Sentry などがサポート
 - MUI
@@ -242,10 +238,8 @@ AI で集めたところリストがかなり膨らんだが、そのなかで�
   - Microsoft がサポート
 - PostCSS / Autoprefixer
   - Evil Martians がサポート
-  - 寄付金も同社へ移されている (2026-11 に約 $54,300)
 - Browserslist
   - Evil Martians がサポート
-  - 寄付金も同社へ移されている (2026-11 に約 $22,000)
 - Rstack (Rspack / Rsbuild / Rslib / Rspress / Rsdoctor / Rstest / Rslint)
   - ByteDance がサポート
 - Hono
@@ -254,20 +248,13 @@ AI で集めたところリストがかなり膨らんだが、そのなかで�
   - Platformatic がサポート
 - Eleventy (11ty / Build Awesome)
   - Font Awesome がサポート
-  - v4 から Build Awesome に改名され、有償版も出る予定
-  - OC の残高も約 $130,000 あり、2026 年も収入が支出を上回っている
+  - Build Awesome に改名され、有償版も出る予定
 - DOMPurify
   - Cure53 がサポート
 - SQLite
   - Hwaci がサポート
-  - 収入源は企業向けの有償サポート
 - Keycloak
   - IBM がサポート
-  - OC 残高も約 €7,900
-  - 2026 年の支出なし
-- CoreDNS
-  - CNCF と Linux Foundation がサポート
-  - クラファンで目標 $6,000 調達済み
 
 
 ### プール金
@@ -276,39 +263,39 @@ Open Collective の資金がほとんど使われておらず、残高も多い�
 
 - Parcel / Lightning CSS
   - https://opencollective.com/parcel
-  - OC 残高 $58,000
+  - 残高 $58,000
   - 2021 年 4 月以降の支出は $1,000 が 2 回だけ
 - unified (remark / rehype)
   - https://opencollective.com/unified
-  - OC 残高 $43,000
+  - 残高 $43,000
   - 2026 年の支出なし
 - Electron
   - https://opencollective.com/electron
-  - OC 残高 $77,800
+  - 残高 $77,800
   - 2026 年の支出は約 $3,600
 - Tauri
   - https://opencollective.com/tauri
-  - OC 残高 $113,100
+  - 残高 $113,100
   - 2026 年の支出は約 $430
 - axios
   - https://opencollective.com/axios
-  - OC 残高 $214,700
+  - 残高 $214,700
   - 2026 年の支出は約 $12,300
 - Jest
   - https://opencollective.com/jest
-  - OC 残高 $106,200
+  - 残高 $106,200
   - 2026 年の支出なし
 - Rollup
   - https://opencollective.com/rollup
-  - OC 残高 $60,700
+  - 残高 $60,700
   - 2026 年の支出は約 $3,800
 - Yarn
   - https://opencollective.com/yarnpkg
-  - OC 残高 $37,300
+  - 残高 $37,300
   - 2026 年の支出は約 $470
 - SWC
   - https://opencollective.com/swc
-  - OC 残高 $22,200
+  - 残高 $22,200
   - 2026 年の支出は約 $3,400
 
 
