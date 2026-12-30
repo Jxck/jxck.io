@@ -1,4 +1,4 @@
-# [web] 2026 年の Web を振り返る
+# [mozaic.fm][web] 2026 年の Web を振り返る
 
 ## Intro
 
