@@ -4,17 +4,17 @@
 
 mozaic.fm という Podcast では毎月、Platform と Ecosystem という 2 つのくくりで、一ヶ月の振り返りを収録している。
 
-12 月はその 1 年を振り返り、[Yearly Platform](https://mozaic.fm/episodes/225/yearly-platform-2026.html) と [Yearly Ecosystem](https://mozaic.fm/episodes/224/yearly-ecosystem-2026.html) という、トータルで 10 時間近いまとめエピソードを、有給を取って収録した。
+12 月はその 1 年を振り返り、[Yearly Platform](https://mozaic.fm/episodes/225/yearly-platform-2026.html) と [Yearly Ecosystem](https://mozaic.fm/episodes/224/yearly-ecosystem-2026.html) という、5 時間近いまとめエピソードを 2 本、有給を取って収録した。
 
-その収録の中身を、ギュッと振り返る。
-
-さて、今年はどんな年だっただろうか?
-
-Yearly Ecosystem -> Yearly Platform の順に見ていく。
+その収録の中身を、ギュッとまとめて振り返る。
 
 基本的に雑に思ったことを話してるだけなので、個人の感想だ。
 
-現場にいるそれぞれが「感じたこと」を残すのが目的なので、ファクトチェックなどは各自でやって欲しい。
+現場にいるそれぞれが「感じたこと」を残すのが目的なので、ファクトチェックなどは各自で勝手にやって欲しい。
+
+Yearly Ecosystem -> Yearly Platform の順に見ていく。
+
+さて、今年はどんな年だっただろうか?
 
 
 ## ep224 Yearly Ecosystem 2026
